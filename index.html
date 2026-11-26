@@ -61,6 +61,7 @@
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 20px;
     margin-top: 24px;
+    align-items: start;
   }
 
   /* ── Subject Card ── */
@@ -105,7 +106,7 @@
     padding: 0 22px;
   }
   .card.open .card-body {
-    max-height: 600px;
+    max-height: 2000px; /* Fixed: large enough so long lists aren't clipped */
     padding: 0 22px 20px;
   }
 
@@ -198,7 +199,7 @@
 <header>
   <h1>📚 MSP2 學習平台</h1>
   <p>Method School · 小學二年級</p>
-  <span class="badge">🏫 Primary 1 — Interactive Learning Hub</span>
+  <span class="badge">🏫 Primary 2 — Interactive Learning Hub</span>
 </header>
 
 <!-- ══════ MAIN ══════ -->
@@ -212,7 +213,7 @@
 
     <!-- ─── 中文 ─── -->
     <div class="card open" data-subject="中文 Chinese">
-      <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header" role="button" tabindex="0" onclick="toggleCard(this)" onkeydown="handleCardKey(event, this)">
         <div class="icon bg-chinese">📖</div>
         <div>
           <h2>中文</h2>
@@ -221,16 +222,16 @@
         <span class="toggle">▾</span>
       </div>
       <div class="card-body">
-        <ul class="lesson-list"> 
-          <li data-keywords="小二 第三次 中文默書">
-            <a href="chinese/Dictation3.html ">
+        <ul class="lesson-list">
+          <li data-keywords="小二 第三次 中文默書 講故事 自私的白馬">
+            <a href="chinese/Dictation3.html">
               <span class="link-icon">🚂</span>
               小二 第三次 中文默書 《講故事》．《自私的白馬》
               <span class="tag tag-new">最新</span>
             </a>
           </li>
           <li data-keywords="小二 第二次 中文默書">
-            <a href="chinese/Dictation2.html ">
+            <a href="chinese/Dictation2.html">
               <span class="link-icon">🚂</span>
               小二 第二次 中文默書
               <span class="tag tag-new">最新</span>
@@ -250,14 +251,14 @@
               <span class="tag tag-new">最新</span>
             </a>
           </li>
-          <li data-keywords="第五課 自己會">
+          <li data-keywords="第十五課 第五課 自己會">
             <a href="chinese/L15.html">
               <span class="link-icon">🚂</span>
               第五課 自己會
               <span class="tag tag-new">最新</span>
             </a>
           </li>
-           <li data-keywords="開玩具店 第十四課">
+          <li data-keywords="開玩具店 第十四課">
             <a href="chinese/L14-v2.html">
               <span class="link-icon">🚂</span>
               第14課 · 開玩具店
@@ -298,7 +299,7 @@
 
     <!-- ─── English ─── -->
     <div class="card open" data-subject="英文 English">
-      <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header" role="button" tabindex="0" onclick="toggleCard(this)" onkeydown="handleCardKey(event, this)">
         <div class="icon bg-english">🔤</div>
         <div>
           <h2>English</h2>
@@ -308,14 +309,14 @@
       </div>
       <div class="card-body">
         <ul class="lesson-list">
-          <li data-keywords="Dictation3">
+          <li data-keywords="Dictation3 Jamie picnic weekend activities">
             <a href="english/dictation3.html">
               <span class="link-icon">✍️</span>
               Dictation 3 Jamie's picnic + Weekend activities (Random)
               <span class="tag tag-new">最新</span>
             </a>
           </li>
-          <li data-keywords="Dictation2">
+          <li data-keywords="Dictation2 places">
             <a href="english/dictation2.html">
               <span class="link-icon">✍️</span>
               Dictation 2 Places (Random)
@@ -332,25 +333,25 @@
           <li data-keywords="Final Exam Version2">
             <a href="english/FinalExamP1-V2.html">
               <span class="link-icon">✍️</span>
-              Final Exam (Random)
-              <span class="tag tag-new">old</span>
+              Final Exam V2 (Random)
+              <span class="tag tag-v">V2</span>
             </a>
           </li>
-          <li data-keywords="Final Exam">
+          <li data-keywords="Final Exam Version1">
             <a href="english/FinalExamP1-V1.html">
               <span class="link-icon">✍️</span>
-              Final Exam (Random)
-              <span class="tag tag-new">最新</span>
+              Final Exam V1 (Random)
+              <span class="tag tag-v">V1</span>
             </a>
           </li>
-          <li data-keywords="Farm and +ing">
+          <li data-keywords="Farm and +ing dictation random matching">
             <a href="english/Dictation6-dictation-random.html">
               <span class="link-icon">✍️</span>
               Dictation 6 · Farm and +ing — Dictation &amp; Matching (Random)
               <span class="tag tag-new">最新</span>
             </a>
           </li>
-          <li data-keywords="fruit dictation random matching">
+          <li data-keywords="toys share dictation random matching">
             <a href="english/Dictation5-dictation-random.html">
               <span class="link-icon">✍️</span>
               Dictation 5 · Toys for share — Dictation &amp; Matching (Random)
@@ -388,7 +389,7 @@
 
     <!-- ─── 普通話 ─── -->
     <div class="card" data-subject="普通話 Putonghua">
-      <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header" role="button" tabindex="0" onclick="toggleCard(this)" onkeydown="handleCardKey(event, this)">
         <div class="icon bg-putonghua">🗣️</div>
         <div>
           <h2>普通話</h2>
@@ -401,7 +402,7 @@
           <li data-keywords="picture cards 普通話 粵語 cantonese Chapter 11 Z C S">
             <a href="putonghua/putonghua-ch11.html">
               <span class="link-icon">🖼️</span>
-              圖卡認讀 · 普通話 / 粵語 雙語版
+              第11課 (Z/C/S) · 普通話 / 粵語 雙語版
               <span class="tag tag-new">最新</span>
             </a>
           </li>
@@ -409,7 +410,7 @@
             <a href="putonghua/PictureCards-v2.html">
               <span class="link-icon">🖼️</span>
               圖卡認讀 · 普通話 / 粵語 雙語版
-              <span class="tag tag-new">最新</span>
+              <span class="tag tag-v">V2</span>
             </a>
           </li>
           <li data-keywords="picture cards 普通話 mandarin">
@@ -425,7 +426,7 @@
 
     <!-- ─── 數學 ─── -->
     <div class="card" data-subject="數學 Maths">
-      <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header" role="button" tabindex="0" onclick="toggleCard(this)" onkeydown="handleCardKey(event, this)">
         <div class="icon bg-maths">🔢</div>
         <div>
           <h2>數學</h2>
@@ -435,67 +436,59 @@
       </div>
       <div class="card-body">
         <ul class="lesson-list">
-          <li data-keywords="Count 10 Calculation">
-            <a href="maths/count10.htmll">
+          <li data-keywords="Count 10 Calculation 合十">
+            <a href="maths/count10.html">
               <span class="link-icon">🖼️</span>
-              合十 
+              合十
               <span class="tag tag-new">最新</span>
             </a>
           </li>
-      </div>
+        </ul>
         <p class="coming-soon">📦 即將推出 Coming soon…</p>
       </div>
     </div>
 
-   <!-- ─── 人文 ─── -->
-<div class="card" data-subject="人文 Humanities">
-  <div
-    class="card-header"
-    role="button"
-    tabindex="0"
-    onclick="toggleCard(this)"
-    onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleCard(this); }"
-  >
-    <div class="icon bg-human">🌏</div>
-    <div>
-      <h2>人文</h2>
-      <div class="sub">Humanities</div>
+    <!-- ─── 人文 ─── -->
+    <div class="card" data-subject="人文 Humanities">
+      <div class="card-header" role="button" tabindex="0" onclick="toggleCard(this)" onkeydown="handleCardKey(event, this)">
+        <div class="icon bg-human">🌏</div>
+        <div>
+          <h2>人文</h2>
+          <div class="sub">Humanities</div>
+        </div>
+        <span class="toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <ul class="lesson-list">
+          <li data-keywords="二年級重點溫習字詞">
+            <a href="humanities/ExamTerm1.html">
+              <span class="link-icon">🖼️</span>
+              二年級重點溫習字詞
+              <span class="tag tag-new">最新</span>
+            </a>
+          </li>
+          <li data-keywords="親戚稱謂">
+            <a href="humanities/relationship-v1.html">
+              <span class="link-icon">🖼️</span>
+              圖卡認讀 · 粵語 父系、母系親戚稱謂
+              <span class="tag tag-v">V1</span>
+            </a>
+          </li>
+          <li data-keywords="親戚稱謂">
+            <a href="humanities/relationship-v2.html">
+              <span class="link-icon">🖼️</span>
+              親戚稱謂配對練習（可拖拉＋朗讀）
+              <span class="tag tag-new">最新</span>
+            </a>
+          </li>
+        </ul>
+        <p class="coming-soon">📦 即將推出 Coming soon…</p>
+      </div>
     </div>
-    <span class="toggle">▾</span>
-  </div>
-  <div class="card-body">
-    <ul class="lesson-list">
-      <li data-keywords="二年級重點溫習字詞">
-        <a href="humanities/ExamTerm1.html">
-          <span class="link-icon">🖼️</span>
-          二年級重點溫習字詞
-          <span class="tag tag-new">最新</span>
-        </a>
-      </li>
-      <li data-keywords="親戚稱謂">
-        <a href="humanities/relationship-v1.html">
-          <span class="link-icon">🖼️</span>
-          圖卡認讀 · 粵語 父系、母系親戚稱謂
-          <span class="tag tag-new">最新</span>
-        </a>
-      </li>
-      <li data-keywords="親戚稱謂">
-        <a href="humanities/relationship-v2.html">
-          <span class="link-icon">🖼️</span>
-          親戚稱謂配對練習（可拖拉＋朗讀）
-          <span class="tag tag-new">最新</span>
-        </a>
-      </li>
-      <li class="coming-soon" aria-disabled="true">
-        📦 即將推出 Coming soon…
-      </li>
-    </ul>
-  </div>
-</div>
 
     <!-- ─── 科學 ─── -->
     <div class="card" data-subject="科學 Science">
-      <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header" role="button" tabindex="0" onclick="toggleCard(this)" onkeydown="handleCardKey(event, this)">
         <div class="icon bg-science">🔬</div>
         <div>
           <h2>科學</h2>
@@ -513,8 +506,8 @@
 
 <!-- ══════ FOOTER ══════ -->
 <footer>
-  <p>MSP2 Learning Hub · Method School Primary 1</p>
-  <p style="margin-top:4px;">Made with ❤️ for young learners &nbsp;|&nbsp; <a href="https://github.com/" target="_blank">GitHub Repo</a></p>
+  <p>MSP2 Learning Hub · Method School Primary 2</p>
+  <p style="margin-top:4px;">Made with ❤️ for young learners &nbsp;|&nbsp; <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub Repo</a></p>
   <p style="margin-top:8px;font-size:.72rem;">Last updated: 2026-03</p>
 </footer>
 
@@ -523,6 +516,14 @@
 /* Toggle card open/close */
 function toggleCard(headerEl) {
   headerEl.closest('.card').classList.toggle('open');
+}
+
+/* Keyboard support for card headers */
+function handleCardKey(event, headerEl) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    toggleCard(headerEl);
+  }
 }
 
 /* Quick search / filter */
@@ -543,9 +544,7 @@ searchInput.addEventListener('input', () => {
       li.style.display = show ? '' : 'none';
       if (show) anyLesson = true;
     });
-    /* Show card if subject matches or any lesson matches, or has coming-soon */
-    const hasComing = !!card.querySelector('.coming-soon');
-    card.style.display = (subjectMatch || anyLesson || (hasComing && subjectMatch)) ? '' : 'none';
+    card.style.display = (subjectMatch || anyLesson) ? '' : 'none';
     if (anyLesson || subjectMatch) card.classList.add('open');
   });
 });
