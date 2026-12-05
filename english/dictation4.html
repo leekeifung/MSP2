@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSP2 · Dictation (4) · 10th December, 2026</title>
+<style>
+:root{
+  --bg:#f4f8fc;
+  --paper:#ffffff;
+  --ink:#172a45;
+  --muted:#516278;
+  --primary:#1d56b3;
+  --primary-dark:#15408a;
+  --primary-soft:#ebf2ff;
+  --teal:#0f766e;
+  --green:#166534;
+  --green-soft:#eefbf3;
+  --amber:#9a4d00;
+  --amber-soft:#fff7e6;
+  --red:#a62323;
+  --red-soft:#fef2f2;
+  --line:#d5e0ee;
+  --shadow:0 8px 24px rgba(23,42,69,.07);
+  --radius:18px;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  line-height:1.65;
+}
+
+button,input,select,textarea{font:inherit;color:inherit}
+
+button{
+  min-height:44px;
+  padding:9px 15px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  cursor:pointer;
+  font-weight:650;
+  transition:background-color .15s ease,border-color .15s ease,transform .08s ease;
+}
+button:hover:not(:disabled){background:var(--primary-soft);border-color:#adc4e8}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.48;cursor:not-allowed}
+
+button.primary{
+  color:#fff;
+  background:var(--primary);
+  border-color:var(--primary);
+}
+button.primary:hover:not(:disabled){background:var(--primary-dark);border-color:var(--primary-dark)}
+
+button.teal{
+  color:#fff;
+  background:var(--teal);
+  border-color:var(--teal);
+}
+button.teal:hover:not(:disabled){background:#0c5e58;border-color:#0c5e58}
+
+button.danger{color:var(--red);border-color:#eabdbd;background:#fff}
+button.danger:hover:not(:disabled){background:var(--red-soft)}
+
+button.small{min-height:36px;padding:5px 11px;font-size:.9rem;border-radius:10px}
+
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:3px solid #d97706;
+  outline-offset:2px;
+}
+
+input:not([type="checkbox"]),select,textarea{
+  width:100%;
+  min-height:44px;
+  padding:10px 13px;
+  border:1.5px solid #bccce0;
+  border-radius:11px;
+  background:#fff;
+  font-size:16px;
+}
+textarea{resize:vertical}
+input[type="checkbox"]{width:20px;height:20px;accent-color:var(--primary);flex-shrink:0}
+
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.22;margin-bottom:10px}
+h2{font-size:1.5rem;margin-bottom:8px}
+h3{font-size:1.12rem;margin-bottom:8px}
+
+.skip-link{
+  position:absolute;left:12px;top:-100px;z-index:100;
+  background:#fff;color:var(--primary);padding:10px 14px;border-radius:10px;
+  border:2px solid var(--primary);text-decoration:none;font-weight:700;
+}
+.skip-link:focus{top:10px}
+
+/* Header */
+.hero{
+  padding:28px 22px;
+  background:linear-gradient(125deg,#153f8a 0%,#16658c 55%,#0f766e 100%);
+  color:#fff;
+}
+.hero-inner{max-width:1100px;margin:auto}
+.eyebrow{font-weight:750;letter-spacing:.05em;opacity:.92;margin-bottom:8px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:999px;
+  background:rgba(255,255,255,.18);font-size:.92rem;font-weight:600;
+}
+.hero p{margin-bottom:5px;opacity:.96}
+
+/* Sticky Top Navigation & Audio Bar */
+.dock{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 4px 16px rgba(23,42,69,.06);
+}
+.dock-inner{max-width:1120px;margin:auto;padding:10px 18px}
+
+.nav{
+  display:flex;gap:8px;overflow-x:auto;
+  padding:2px 2px 10px;
+  scrollbar-width:thin;
+}
+.nav button{white-space:nowrap;flex-shrink:0}
+.nav button.active,.subnav button.active{
+  color:#fff;background:var(--primary);border-color:var(--primary);
+}
+.nav button.review-tab.active{
+  background:#b45309;border-color:#b45309;
+}
+
+.audio-row{
+  display:flex;flex-wrap:wrap;align-items:end;gap:10px;
+}
+.audio-row label{font-size:.86rem;font-weight:700;color:var(--muted)}
+.rate-box{width:112px}
+.voice-box{flex:1;min-width:180px;max-width:390px}
+.audio-row select{font-size:14.5px;min-height:42px;padding:8px 10px}
+
+.play-status{
+  margin:8px 0 0;
+  min-height:1.5em;
+  font-size:.92rem;
+  color:var(--muted);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.play-status.active{color:var(--primary);font-weight:700}
+.play-status.pausing{color:var(--amber);font-weight:750}
+
+/* Layout */
+.wrap{max-width:1120px;margin:auto;padding:20px 18px 40px}
+
+.panel,.card,.note-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.panel{padding:20px;margin-bottom:20px}
+
+.profile-row,.toolbar,.actions,.subnav{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+}
+.profile-row{align-items:end}
+.profile-row .field{flex:1;min-width:185px}
+.field{display:block;margin:0}
+.field-name{display:block;font-weight:700;font-size:.93rem;margin-bottom:5px;color:var(--ink)}
+
+.check-label{
+  display:inline-flex;align-items:center;gap:9px;
+  cursor:pointer;font-size:.95rem;
+}
+.options-row{
+  display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:14px;
+}
+
+.muted{color:var(--muted)}
+.small-text{font-size:.9rem}
+
+.notice,.warning{
+  padding:12px 15px;border-radius:12px;margin:12px 0;font-size:.93rem;
+}
+.notice{background:var(--primary-soft);border:1px solid #c9dbf8}
+.warning{background:var(--amber-soft);border:1px solid #ecc98b;color:#743c00}
+
+#appMessage:empty{display:none}
+#appMessage{
+  margin:12px 0 0;padding:10px 14px;border-radius:10px;
+  background:#eff6ff;border-left:4px solid var(--primary);
+  color:var(--primary-dark);font-weight:650;
+}
+
+details{
+  border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;margin-top:14px;background:#fafcff;
+}
+summary{cursor:pointer;font-weight:700;color:var(--ink)}
+details .field{margin-top:12px}
+
+.subnav{margin:14px 0}
+.toolbar{margin:16px 0}
+
+.score{
+  padding:8px 14px;border-radius:10px;
+  background:var(--primary-soft);color:var(--primary-dark);
+  font-weight:750;display:inline-block;
+}
+
+/* Exercise Cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.card{
+  padding:20px;
+  scroll-margin-top:235px;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.card.sentence{grid-column:1/-1}
+.card.playing{
+  outline:3px solid #d97706;
+  background:#fffdf3;
+  box-shadow:0 10px 26px rgba(217,119,6,.16);
+}
+.card.correct{border-color:#5ea877;background:#fcfffd}
+.card.retry{border-color:#dfa84c;background:#fffefb}
+
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:12px;
+}
+.item-number{
+  display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:1.05rem;
+}
+.number-dot{
+  display:inline-grid;place-items:center;
+  width:36px;height:36px;border-radius:50%;
+  background:var(--primary-soft);color:var(--primary);font-weight:800;
+}
+.card.correct .number-dot{background:var(--green-soft);color:var(--green)}
+.card.playing .number-dot{background:#fef3c7;color:#b45309}
+
+.origin-tag{
+  display:inline-block;padding:3px 10px;border-radius:999px;
+  background:#f1f5f9;color:var(--muted);font-size:.84rem;font-weight:650;
+  margin-bottom:10px;
+}
+
+/* Custom SVG Illustration Box */
+.picture{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:6px 0 14px;padding:12px;
+  border-radius:14px;background:#f7faff;border:1px solid #e3ecf8;
+}
+.svg-box{
+  width:86px;height:86px;
+  display:grid;place-items:center;
+}
+.svg-box svg{width:82px;height:82px;display:block}
+.picture-caption{
+  margin-top:6px;font-size:.96rem;font-weight:700;color:#3b4f69;
+}
+
+.answer-fields{display:grid;grid-template-columns:1fr;gap:12px}
+.answer-fields.two{grid-template-columns:1fr 1fr}
+
+.en,.answer-input{
+  font-family:"Verdana","Segoe UI",system-ui,sans-serif;
+}
+.answer-input{
+  font-size:18px!important;
+  line-height:1.55;
+  letter-spacing:.01em;
+}
+.answer-input[aria-invalid="true"]{
+  border-color:#c97b12;
+  background:#fffcf4;
+}
+
+.actions{margin-top:14px}
+
+.feedback{
+  min-height:1.6em;margin:12px 0 0;font-weight:700;font-size:.97rem;
+}
+.feedback.good{color:var(--green)}
+.feedback.again{color:var(--amber)}
+
+.answer-reveal{
+  background:var(--green-soft);
+  border:1.5px solid #a9d9b9;
+  padding:12px 14px;
+  border-radius:11px;
+  margin-top:12px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:1.06rem;
+}
+.answer-reveal strong{color:var(--green)}
+
+/* Teacher Word Picker Chips */
+.chip-help{font-size:.86rem;color:var(--muted);margin:8px 0 6px}
+.word-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.word-chip{
+  min-height:34px;padding:4px 11px;border-radius:999px;
+  font-size:.92rem;font-family:"Verdana","Segoe UI",system-ui,sans-serif;
+  border:1.5px solid #c3d4ea;background:#fff;color:var(--ink);font-weight:600;
+}
+.word-chip:hover{background:var(--primary-soft)}
+.word-chip.selected{
+  background:#b45309;border-color:#b45309;color:#fff;
+}
+
+.empty{
+  grid-column:1/-1;padding:34px 20px;
+  border:2px dashed var(--line);border-radius:16px;
+  text-align:center;background:#fff;color:var(--muted);
+}
+
+/* Teacher Notes Panel */
+.note-list{display:grid;gap:16px;margin-top:18px}
+.note-card{padding:20px}
+.note-header{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:10px;
+}
+.status-pill{
+  padding:4px 11px;border-radius:999px;font-size:.84rem;font-weight:750;
+}
+.status-pill.pending{background:var(--amber-soft);color:var(--amber)}
+.status-pill.mastered{background:var(--green-soft);color:var(--green)}
+
+.note-source{
+  padding:10px 13px;background:#f3f7fc;border-radius:10px;
+  overflow-wrap:anywhere;margin-bottom:10px;font-size:1rem;
+}
+.wrong-box{
+  padding:9px 12px;background:#fff7ed;border-left:4px solid #d97706;
+  border-radius:8px;margin-bottom:12px;font-size:.92rem;
+}
+.note-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note-meta{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+
+footer{
+  padding:20px 0 32px;color:var(--muted);font-size:.88rem;
+  border-top:1px solid var(--line);margin-top:26px;
+}
+
+/* Responsive */
+@media(max-width:700px){
+  .wrap{padding:14px 12px 32px}
+  .hero{padding:22px 16px}
+  .dock-inner{padding:8px 12px}
+  .cards{grid-template-columns:1fr}
+  .card,.panel,.note-card{padding:16px}
+  .note-grid,.answer-fields.two{grid-template-columns:1fr}
+  .voice-box{max-width:none}
+  .card{scroll-margin-top:270px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important}
+}
+
+/* Print-friendly Teacher Unfamiliar Word Sheet */
+@media print{
+  .dock,.panel,.toolbar,.actions,details,footer,.skip-link{display:none!important}
+  body{background:#fff;color:#000}
+  .hero{background:#fff;color:#000;border-bottom:2px solid #000;padding:10px 0}
+  .badge{border:1px solid #000;color:#000}
+  .note-card,.card{box-shadow:none;border:1px solid #888;break-inside:avoid}
+  #teacherPanel{display:block!important;border:none;box-shadow:none;padding:0}
+  #lessonPanel{display:none!important}
+  textarea,select{border:1px solid #999}
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">跳到練習內容</a>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">MSP2 · Methodist School · Primary 2</div>
+    <div class="hero-badges">
+      <span class="badge">🎧 Listen</span>
+      <span class="badge">✍️ Write</span>
+      <span class="badge">✅ Check</span>
+      <span class="badge">⭐ Targeted Review</span>
+    </div>
+    <h1>Dictation (4)</h1>
+    <p>LOE 2A Unit 3 &amp; 4 + Verb Table 4 + LOE P.84–85 (Words in Use: Personal belongings)</p>
+    <p><strong>Dict. Date: <time datetime="2026-12-10">10th December, 2026</time></strong></p>
+  </div>
+</header>
+
+<div class="dock">
+  <div class="dock-inner">
+    <nav class="nav" aria-label="練習部份切換">
+      <button type="button" data-page="A">第一部份 Part A · 句子</button>
+      <button type="button" data-page="B">第二部份 Part B · 動詞</button>
+      <button type="button" data-page="C">第三部份 Part C · 物品與延伸</button>
+      <button type="button" data-page="review" id="reviewNav" class="review-tab">⭐ 重溫練習（0）</button>
+      <button type="button" data-page="teacher">👩‍🏫 老師記錄</button>
+    </nav>
+
+    <div class="audio-row">
+      <label class="rate-box">
+        語速
+        <select id="rate">
+          <option value="0.2">0.2×</option>
+          <option value="0.3">0.3×</option>
+          <option value="0.5">0.5×</option>
+          <option value="0.6" selected>0.6×</option>
+          <option value="0.8">0.8×</option>
+          <option value="1">1×</option>
+        </select>
+      </label>
+
+      <label class="voice-box">
+        英語語音
+        <select id="voice">
+          <option value="">預設英語聲音</option>
+        </select>
+      </label>
+
+      <button type="button" id="playAll" class="primary">▶ 全部播放（停頓 3 秒）</button>
+      <button type="button" id="stopSpeech" disabled>■ 停止</button>
+    </div>
+
+    <p id="playStatus" class="play-status" role="status" aria-live="polite">
+      就緒：可逐題按「🔊 聆聽」，或按「▶ 全部播放」（每題讀完後停頓 3 秒）。
+    </p>
+  </div>
+</div>
+
+<main id="main" class="wrap">
+  <section class="panel" aria-label="學生代號與練習設定">
+    <div class="profile-row">
+      <label class="field">
+        <span class="field-name">目前學生代號</span>
+        <select id="studentSelect"></select>
+      </label>
+
+      <label class="field">
+        <span class="field-name">新增／切換學生代號</span>
+        <input id="newStudent" maxlength="40" autocomplete="off" placeholder="例如：P2A-05（請使用代號）">
+      </label>
+
+      <button type="button" id="addStudent" class="teal">建立／切換</button>
+    </div>
+
+    <div class="options-row">
+      <label class="check-label">
+        <input type="checkbox" id="autoWrong" checked>
+        核對後自動把錯題加入「待重溫」，供老師跟進
+      </label>
+      <label class="check-label">
+        <input type="checkbox" id="readPunct" checked>
+        句子題朗讀標點符號及撇號提示（Part A 建議保持勾選）
+      </label>
+    </div>
+
+    <p id="saveStatus" class="muted small-text" style="margin:10px 0 0"></p>
+    <p id="storageWarning" class="warning" role="alert" hidden></p>
+    <p id="appMessage" role="status" aria-live="polite"></p>
+
+    <details>
+      <summary>使用指引與語音說明</summary>
+      <ul class="small-text" style="margin:8px 0 4px;padding-left:20px">
+        <li>頂部可直接切換「第一部份 Part A」、「第二部份 Part B」、「第三部份 Part C」、「⭐ 重溫練習」及「👩‍🏫 老師記錄」。</li>
+        <li>全部播放會依序朗讀目前頁面的題目，<strong>每一整題讀完後停頓 3 秒</strong>再讀下一題；按 <code>Esc</code> 或「■ 停止」可隨時中斷。</li>
+        <li>Part A 及延伸句子會嚴格核對<strong>大寫字母及標點符號</strong>；Part B 動詞不區分大小寫；Part C 詞語會特別提醒專有名詞 <code>Octopus</code> 大寫、冠詞 <code>a / an</code> 及空格。</li>
+        <li>老師可在任何題目展開「👩‍🏫 老師：記錄不熟字詞」，<strong>直接點選學生不懂的單字標籤</strong>，下一次便可在「⭐ 重溫練習」單獨操練這些字詞。</li>
+        <li>語音由裝置瀏覽器提供，實際慢速效果會因不同裝置的語音引擎而異；極慢速（0.2×–0.3×）時長句會自動分段朗讀，停頓 3 秒仍只計算在整題與整題之間。</li>
+        <li>作答及老師記錄儲存於本機瀏覽器，建議老師定期到「👩‍🏫 老師記錄」匯出 JSON 備份或 CSV 紀錄表。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- Practice Section -->
+  <section id="lessonPanel">
+    <h2 id="pageTitle"></h2>
+    <p id="pageHint" class="muted"></p>
+
+    <div id="cModes" class="subnav" aria-label="第三部份練習模式" hidden>
+      <button type="button" data-cmode="words">個人物品詞語 · 15 項</button>
+      <button type="button" data-cmode="unseen">自編 Unseen 延伸句子 · 12 句</button>
+    </div>
+
+    <details id="punctuationHelp">
+      <summary>標點符號怎樣聽、怎樣寫？</summary>
+      <p class="small-text" style="margin:8px 0 4px">
+        <strong>question mark</strong> → <code>?</code>　｜　
+        <strong>full stop</strong> → <code>.</code>　｜　
+        <strong>comma</strong> → <code>,</code>　｜　
+        <strong>exclamation mark</strong> → <code>!</code>　｜　
+        <strong>apostrophe</strong> → <code>'</code>（例如 <code>Bob's</code>）
+      </p>
+      <p class="small-text muted" style="margin-bottom:0">
+        聽到標點名稱時，請寫下對應的標點符號，不要拼出英文名稱。留意句首第一字及人名（如 Bob）必須大寫。
+      </p>
+    </details>
+
+    <div class="toolbar">
+      <button type="button" id="checkAll" class="primary">✓ 核對本頁全部題目</button>
+      <button type="button" id="clearAnswers">清空本頁作答</button>
+      <output id="score" class="score" aria-live="polite"></output>
+    </div>
+
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <!-- Teacher Records Section -->
+  <section id="teacherPanel" class="panel" hidden>
+    <h2 id="teacherTitle">👩‍🏫 老師記錄</h2>
+    <p class="muted">
+      這裡會集中顯示本學生未認識的單字、短語或句子。老師可修改指定重溫字詞、加上備註，或確認「已掌握」。下一次按頂部「⭐ 重溫練習」，系統便會只針對未掌握的字詞進行默寫操練。
+    </p>
+
+    <div class="notice">
+      <strong>使用貼士：</strong>
+      「不熟字詞」每行填一項（留空代表重練整道原題）；所有修改會自動儲存。學生在「⭐ 重溫練習」答對一次不會自動移除項目，必須由老師確認改為「已掌握」，確保真正學會。
+    </div>
+
+    <div class="toolbar">
+      <button type="button" id="exportCSV">📄 匯出本生記錄 CSV</button>
+      <button type="button" id="printNotes">🖨️ 列印溫習清單</button>
+      <button type="button" id="exportJSON">💾 備份全部學生 JSON</button>
+      <button type="button" id="importJSON">📂 匯入 JSON 備份</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+
+    <details>
+      <summary>＋ 手動新增額外字詞／Previous Knowledge</summary>
+      <label class="field">
+        <span class="field-name">需要針對練習的英文單字、短語或句子（每行一項）</span>
+        <textarea id="manualTargets" rows="4" maxlength="5000" lang="en" spellcheck="false"
+          placeholder="例如：&#10;library&#10;second floor&#10;an Octopus card&#10;Where is the music room?"></textarea>
+      </label>
+      <label class="field">
+        <span class="field-name">老師備註</span>
+        <textarea id="manualMemo" rows="2" maxlength="1500"
+          placeholder="例如：未能區分 hair clip 與 hairband；忘記 Octopus 大寫"></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" id="addManual" class="primary">加入重溫清單</button>
+      </div>
+    </details>
+
+    <p id="recordStats" class="score" style="margin-top:18px"></p>
+    <div id="noteList" class="note-list"></div>
+
+    <div class="toolbar" style="margin-top:24px">
+      <button type="button" id="deleteStudent" class="danger">刪除此學生的本機記錄</button>
+    </div>
+  </section>
+
+  <footer>
+    MSP2 Dictation (4) 電子互動練習教材 · 專為小二學生自學及老師針對性輔導而設。本教材所有圖像皆以內置向量圖（SVG）呈現，無需額外下載圖片。
+  </footer>
+
+  <noscript>
+    <p class="warning">請啟用瀏覽器的 JavaScript 功能，才能播放語音、顯示圖像及核對答案。</p>
+  </noscript>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================
+   1. 內置向量圖示（Part B 動詞 5 張 + Part C 個人物品 15 張）
+   ========================================================= */
+const SVG_ICONS = {
+  /* Part B: Verb Table 4 */
+  jump: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <ellipse cx="40" cy="70" rx="18" ry="4" fill="#cbd5e1"/>
+    <path d="M24 59 Q40 48 56 59" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M28 65 Q40 57 52 65" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="40" cy="18" r="8" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+    <path d="M40 26 L40 43" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
+    <path d="M40 30 L24 20 M40 30 L56 20" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M38 43 L28 52 L24 47 M42 43 L52 52 L56 47" fill="none" stroke="#1e3a8a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+
+  use: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <rect x="12" y="18" width="42" height="50" rx="5" fill="#fff" stroke="#64748b" stroke-width="2.5"/>
+    <path d="M20 30 H44 M20 40 H44 M20 50 H38" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+    <path d="M20 58 Q28 53 35 58 T46 56" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/>
+    <g transform="translate(46 42) rotate(-40)">
+      <rect x="-5" y="-26" width="10" height="32" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+      <rect x="-5" y="-31" width="10" height="6" rx="2" fill="#f472b6" stroke="#854d0e" stroke-width="2"/>
+      <polygon points="-5,6 5,6 0,16" fill="#fde68a" stroke="#854d0e" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="-2,12 2,12 0,16" fill="#1e293b"/>
+    </g>
+  </svg>`,
+
+  walk: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M10 68 H70" stroke="#86efac" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="42" cy="18" r="8" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+    <path d="M41 27 L38 46" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+    <path d="M40 31 L27 40 M40 31 L53 39" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M38 46 L29 65 M39 46 L52 64" stroke="#1e40af" stroke-width="5" stroke-linecap="round"/>
+    <path d="M16 42 H22 M14 50 H21" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`,
+
+  wash: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M56 14 H38 C32 14 28 18 28 24 V28 H36 V24 C36 22 37 21 39 21 H56 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+    <rect x="54" y="11" width="12" height="13" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+    <path d="M32 30 C29 37 29 44 32 50 M34 30 C37 37 37 44 34 50" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18 56 C22 48 34 48 40 53 C46 48 58 48 62 56 C64 62 56 67 40 67 C24 67 16 62 18 56 Z" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+    <circle cx="25" cy="48" r="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="48" cy="46" r="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="57" cy="52" r="4" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="38" cy="53" r="4.5" fill="#fff" stroke="#38bdf8" stroke-width="2"/>
+  </svg>`,
+
+  watchVerb: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <rect x="12" y="14" width="56" height="36" rx="6" fill="#334155" stroke="#1e293b" stroke-width="2.5"/>
+    <rect x="17" y="19" width="46" height="26" rx="3" fill="#bae6fd"/>
+    <polygon points="36,26 48,32 36,38" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M32 50 L28 56 H52 L48 50" fill="#475569"/>
+    <ellipse cx="30" cy="65" rx="9" ry="6" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+    <circle cx="30" cy="64" r="3.2" fill="#1e293b"/>
+    <ellipse cx="50" cy="65" rx="9" ry="6" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+    <circle cx="50" cy="64" r="3.2" fill="#1e293b"/>
+  </svg>`,
+
+  /* Part C: Personal belongings */
+  belt: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <rect x="8" y="31" width="64" height="18" rx="6" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>
+    <rect x="24" y="27" width="18" height="26" rx="4" fill="none" stroke="#eab308" stroke-width="4.5"/>
+    <line x1="25" y1="40" x2="35" y2="40" stroke="#ca8a04" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="46" y="29" width="5" height="22" rx="2" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+    <circle cx="57" cy="40" r="2.2" fill="#fef3c7"/>
+    <circle cx="64" cy="40" r="2.2" fill="#fef3c7"/>
+  </svg>`,
+
+  glasses: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M12 36 L18 24 M68 36 L62 24" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="24" cy="44" r="13" fill="#dbeafe" stroke="#1e293b" stroke-width="3.5"/>
+    <circle cx="56" cy="44" r="13" fill="#dbeafe" stroke="#1e293b" stroke-width="3.5"/>
+    <path d="M37 42 Q40 38 43 42" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M18 39 L23 35 M50 39 L55 35" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`,
+
+  hairClip: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M14 40 C14 29 28 26 48 30 L66 36 C70 37.5 70 42.5 66 44 L48 50 C28 54 14 51 14 40 Z" fill="#fb7185" stroke="#9f1239" stroke-width="2.5"/>
+    <path d="M24 40 H60" stroke="#ffe4e6" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="27,31 29,36 34,36 30,39 31.5,44 27,41 22.5,44 24,39 20,36 25,36" fill="#fde047" stroke="#a16207" stroke-width="1.3" stroke-linejoin="round"/>
+  </svg>`,
+
+  hairband: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M18 62 C12 36 22 18 40 18 C58 18 68 36 62 62" fill="none" stroke="#ec4899" stroke-width="8" stroke-linecap="round"/>
+    <path d="M18 62 C12 36 22 18 40 18 C58 18 68 36 62 62" fill="none" stroke="#fbcfe8" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+    <g transform="translate(56 24) rotate(28)">
+      <ellipse cx="-8" cy="0" rx="8" ry="5" fill="#f43f5e" stroke="#881337" stroke-width="1.8"/>
+      <ellipse cx="8" cy="0" rx="8" ry="5" fill="#f43f5e" stroke="#881337" stroke-width="1.8"/>
+      <circle cx="0" cy="0" r="3.5" fill="#fde047" stroke="#881337" stroke-width="1.5"/>
+    </g>
+  </svg>`,
+
+  hat: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <ellipse cx="40" cy="54" rx="32" ry="10" fill="#fde047" stroke="#a16207" stroke-width="2.5"/>
+    <path d="M22 50 C22 28 28 20 40 20 C52 20 58 28 58 50 Z" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>
+    <path d="M22 44 Q40 50 58 44 L58 50 Q40 56 22 50 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+  </svg>`,
+
+  octopusCard: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <rect x="8" y="18" width="64" height="44" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+    <path d="M24 40 C24 30 35 30 40 40 C45 50 56 50 56 40 C56 30 45 30 40 40 C35 50 24 50 24 40 Z" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
+    <path d="M24 40 C24 30 35 30 40 40 C45 50 56 50 56 40" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M56 40 C56 30 45 30 40 40" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="62" cy="27" r="3" fill="#facc15"/>
+  </svg>`,
+
+  tie: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <polygon points="32,12 48,12 45,23 35,23" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="35,23 45,23 51,57 40,70 29,57" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M33 34 L46 29 M31 46 L48 40 M32 58 L49 52" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+
+  towel: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <rect x="14" y="20" width="52" height="42" rx="6" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.5"/>
+    <rect x="14" y="31" width="52" height="6" fill="#e0f2fe"/>
+    <rect x="14" y="45" width="52" height="6" fill="#e0f2fe"/>
+    <path d="M20 62 V68 M28 62 V68 M36 62 V68 M44 62 V68 M52 62 V68 M60 62 V68" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`,
+
+  umbrella: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M40 14 V61 C40 66 34 68 31 65 C29 63 30 60 32 59" fill="none" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M12 42 C12 24 25 16 40 16 C55 16 68 24 68 42 Q61 37 54 42 Q47 37 40 42 Q33 37 26 42 Q19 37 12 42 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M26 42 C26 25 32 16 40 16 C48 16 54 25 54 42 Q47 37 40 42 Q33 37 26 42 Z" fill="#facc15" stroke="#1e3a8a" stroke-width="1.8"/>
+    <circle cx="18" cy="14" r="2" fill="#38bdf8"/>
+    <circle cx="62" cy="14" r="2" fill="#38bdf8"/>
+  </svg>`,
+
+  wallet: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M22 24 L54 16 L58 28 H22 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+    <rect x="12" y="26" width="54" height="38" rx="7" fill="#b45309" stroke="#451a03" stroke-width="2.5"/>
+    <rect x="48" y="38" width="20" height="14" rx="4" fill="#d97706" stroke="#451a03" stroke-width="2.2"/>
+    <circle cx="55" cy="45" r="2.8" fill="#fef08a"/>
+  </svg>`,
+
+  watchNoun: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <rect x="31" y="8" width="18" height="64" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.2"/>
+    <rect x="55" y="37" width="5" height="6" rx="1.5" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="40" cy="40" r="17" fill="#fff" stroke="#1e293b" stroke-width="3"/>
+    <line x1="40" y1="40" x2="40" y2="29" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="40" y1="40" x2="48" y2="43" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="40" cy="40" r="2.2" fill="#1e293b"/>
+  </svg>`,
+
+  handkerchief: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <polygon points="40,12 68,40 40,68 12,40" fill="#ecfdf5" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="40,19 61,40 40,61 19,40" fill="none" stroke="#5eead4" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="40" cy="40" r="4.5" fill="#f472b6"/>
+    <circle cx="40" cy="34" r="3" fill="#fbcfe8"/>
+    <circle cx="40" cy="46" r="3" fill="#fbcfe8"/>
+    <circle cx="34" cy="40" r="3" fill="#fbcfe8"/>
+    <circle cx="46" cy="40" r="3" fill="#fbcfe8"/>
+  </svg>`,
+
+  purse: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <circle cx="35" cy="19" r="4" fill="#eab308" stroke="#854d0e" stroke-width="1.8"/>
+    <circle cx="45" cy="19" r="4" fill="#eab308" stroke="#854d0e" stroke-width="1.8"/>
+    <path d="M22 30 Q40 20 58 30" fill="none" stroke="#ca8a04" stroke-width="4" stroke-linecap="round"/>
+    <path d="M22 30 H58 L64 56 C65 62 58 66 40 66 C22 66 15 62 16 56 Z" fill="#f472b6" stroke="#9d174d" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="40" cy="48" r="5" fill="#fce7f3"/>
+  </svg>`,
+
+  raincoat: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M29 22 C29 12 51 12 51 22" fill="#fde047" stroke="#a16207" stroke-width="2.5"/>
+    <path d="M28 22 L12 42 L20 48 L26 38 L22 67 H58 L54 38 L60 48 L68 42 L52 22 Z" fill="#facc15" stroke="#a16207" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="40" y1="22" x2="40" y2="67" stroke="#a16207" stroke-width="2.2"/>
+    <circle cx="36" cy="34" r="2" fill="#854d0e"/>
+    <circle cx="36" cy="44" r="2" fill="#854d0e"/>
+    <circle cx="36" cy="54" r="2" fill="#854d0e"/>
+    <rect x="44" y="48" width="9" height="9" rx="2" fill="#fef08a" stroke="#a16207" stroke-width="1.6"/>
+  </svg>`,
+
+  studentCard: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path d="M35 19 C35 12 45 12 45 19" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+    <rect x="10" y="20" width="60" height="44" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/>
+    <rect x="10" y="20" width="60" height="11" rx="4" fill="#3b82f6"/>
+    <rect x="16" y="36" width="18" height="21" rx="3" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5"/>
+    <circle cx="25" cy="43" r="4" fill="#fbbf24"/>
+    <path d="M19 55 C19 50 31 50 31 55" fill="#2563eb"/>
+    <path d="M40 40 H62 M40 47 H58 M40 54 H54" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+
+  star: `<svg viewBox="0 0 80 80" aria-hidden="true">
+    <polygon points="40,12 48,30 68,32 53,45 57,65 40,55 23,65 27,45 12,32 32,30" fill="#facc15" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg>`
+};
+
+/* =========================================================
+   2. 內置題庫：MSP2 Dictation (4)
+   ========================================================= */
+const APP_ID = "MSP2-Dictation4-2026-12-10";
+const STORAGE_KEY = APP_ID + "-v1";
+const RATES = ["0.2", "0.3", "0.5", "0.6", "0.8", "1"];
+
+const PART_A_TEXT = [
+  "Where is the library?",
+  "It is on the second floor.",
+  "Where is the art room?",
+  "It is on the third floor.",
+  "What can we do in the tuck shop?",
+  "We can buy some healthy snacks there.",
+  "We can sing songs in the music room.",
+  "I can play ball games in the playground.",
+  "Her hairbands are pink.",
+  "His watch is blue.",
+  "This is Bob's watch.",
+  "My wallet is here."
+];
+
+const PART_A = PART_A_TEXT.map((text, i) => ({
+  id: "A" + (i + 1),
+  origin: "第一部份 Part A · 第 " + (i + 1) + " 題",
+  answers: [text],
+  kind: "sentence",
+  strict: true,
+  punctuation: true,
+  svgKey: "",
+  meaning: ""
+}));
+
+const PART_B_DATA = [
+  ["jump", "jumping", "jump", "跳躍"],
+  ["use", "using", "use", "使用"],
+  ["walk", "walking", "walk", "走路"],
+  ["wash", "washing", "wash", "洗滌／洗手"],
+  ["watch", "watching", "watchVerb", "觀看"]
+];
+
+const PART_B = PART_B_DATA.map((row, i) => ({
+  id: "B" + (i + 1),
+  origin: "第二部份 Part B · 第 " + (i + 1) + " 題",
+  answers: [row[0], row[1]],
+  kind: "verb",
+  strict: false,
+  punctuation: false,
+  svgKey: row[2],
+  meaning: row[3]
+}));
+
+const PART_C_WORDS_DATA = [
+  ["a belt", "belt", "皮帶"],
+  ["glasses", "glasses", "眼鏡"],
+  ["a hair clip", "hairClip", "髮夾"],
+  ["a hairband", "hairband", "髮箍／頭箍"],
+  ["a hat", "hat", "帽子"],
+  ["an Octopus card", "octopusCard", "八達通卡"],
+  ["a tie", "tie", "領帶"],
+  ["a towel", "towel", "毛巾"],
+  ["an umbrella", "umbrella", "雨傘"],
+  ["a wallet", "wallet", "銀包"],
+  ["a watch", "watchNoun", "手錶"],
+  ["a handkerchief", "handkerchief", "手帕／手巾"],
+  ["a purse", "purse", "零錢包"],
+  ["a raincoat", "raincoat", "雨衣"],
+  ["a student card", "studentCard", "學生證"]
+];
+
+const C_WORDS = PART_C_WORDS_DATA.map((row, i) => ({
+  id: "CW" + (i + 1),
+  origin: "第三部份 Part C 詞語 · 第 " + (i + 1) + " 題",
+  answers: [row[0]],
+  kind: "word",
+  strict: false,
+  punctuation: false,
+  svgKey: row[1],
+  meaning: row[2],
+  properNouns: row[0].includes("Octopus") ? ["Octopus"] : []
+}));
+
+/* 自編 Unseen 延伸練習：結合 Unit 3 & 4 + P.84-85 Personal belongings，非課本原文或正式默書題目 */
+const PART_C_UNSEEN_DATA = [
+  ["Where are my glasses?", "glasses"],
+  ["Her hair clip and hairband are pink.", "hairband"],
+  ["His belt and tie are blue.", "tie"],
+  ["My hat is in the playground.", "hat"],
+  ["I have an Octopus card and a student card.", "octopusCard"],
+  ["Her towel is white.", "towel"],
+  ["I have an umbrella and a raincoat.", "umbrella"],
+  ["His wallet is in the library.", "wallet"],
+  ["This is Sam's watch.", "watchNoun"],
+  ["Her purse is in the art room.", "purse"],
+  ["My handkerchief is clean.", "handkerchief"],
+  ["We can jump and walk in the playground.", "jump"]
+];
+
+const C_UNSEEN = PART_C_UNSEEN_DATA.map((row, i) => ({
+  id: "CS" + (i + 1),
+  origin: "第三部份自編 Unseen · 第 " + (i + 1) + " 題",
+  answers: [row[0]],
+  kind: "sentence",
+  strict: true,
+  punctuation: true,
+  svgKey: row[1],
+  meaning: ""
+}));
+
+const ALL_ITEMS = [...PART_A, ...PART_B, ...C_WORDS, ...C_UNSEEN];
+const BY_ID = new Map(ALL_ITEMS.map(item => [item.id, item]));
+
+/* =========================================================
+   3. 工具函式與本機儲存管理
+   ========================================================= */
+const $ = id => document.getElementById(id);
+
+function el(tag, className = "", text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function btn(text, onClick, className = "") {
+  const b = el("button", className, text);
+  b.type = "button";
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function labelled(labelText, control) {
+  const label = el("label", "field");
+  label.append(el("span", "field-name", labelText), control);
+  return label;
+}
+
+function dict() { return Object.create(null); }
+function nowISO() { return new Date().toISOString(); }
+function hasOwn(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+
+function uid() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+}
+
+function notify(msg) {
+  $("appMessage").textContent = msg;
+}
+
+function splitTargets(text) {
+  return [...new Set(
+    String(text || "")
+      .split(/\r?\n/)
+      .map(s => s.trim().slice(0, 300))
+      .filter(Boolean)
+  )].slice(0, 60);
+}
+
+function newStudent(label) {
+  return {
+    id: uid(),
+    label,
+    answers: dict(),
+    checks: dict(),
+    notes: []
+  };
+}
+
+function freshDB() {
+  const first = newStudent("P2-01");
+  return {
+    app: APP_ID,
+    version: 1,
+    activeId: first.id,
+    settings: { rate: "0.6", voice: "", autoWrong: true, readPunct: true },
+    students: [first]
+  };
+}
+
+function safeDate(val) {
+  if (typeof val === "string" && Number.isFinite(Date.parse(val))) {
+    return new Date(val).toISOString();
+  }
+  return nowISO();
+}
+
+function cleanId(val) {
+  return typeof val === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(val) ? val : uid();
+}
+
+function cleanDB(raw) {
+  if (!raw || raw.app !== APP_ID || raw.version !== 1 ||
+      !Array.isArray(raw.students) || raw.students.length < 1 || raw.students.length > 120) {
+    throw new Error("這不是 MSP2 Dictation (4) 的有效 JSON 備份檔案。");
+  }
+
+  const seenStudents = new Set();
+  const students = raw.students.map(p => {
+    if (!p || typeof p.label !== "string" || !Array.isArray(p.notes)) {
+      throw new Error("學生資料格式不正確。");
+    }
+    let id = cleanId(p.id);
+    if (seenStudents.has(id)) id = uid();
+    seenStudents.add(id);
+
+    const answers = dict();
+    const checks = dict();
+
+    for (const [key, val] of Object.entries(p.answers || {})) {
+      if (!/^[A-Za-z0-9_-]{1,160}$/.test(key)) continue;
+      if (["__proto__", "prototype", "constructor"].includes(key)) continue;
+      if (!Array.isArray(val)) continue;
+      answers[key] = val.slice(0, 2).map(v => typeof v === "string" ? v.slice(0, 500) : "");
+    }
+
+    for (const [key, val] of Object.entries(p.checks || {})) {
+      if (!hasOwn(answers, key)) continue;
+      if (typeof val === "string" && Number.isFinite(Date.parse(val))) {
+        checks[key] = safeDate(val);
+      }
+    }
+
+    const seenNotes = new Set();
+    const notes = p.notes.slice(0, 1000).filter(n => n && typeof n === "object").map(n => {
+      let nid = cleanId(n.id);
+      if (seenNotes.has(nid)) nid = uid();
+      seenNotes.add(nid);
+      const targets = Array.isArray(n.targets)
+        ? splitTargets(n.targets.filter(t => typeof t === "string").join("\n"))
+        : [];
+      return {
+        id: nid,
+        sourceId: BY_ID.has(n.sourceId) ? n.sourceId : null,
+        targets,
+        memo: typeof n.memo === "string" ? n.memo.slice(0, 1500) : "",
+        mastered: n.mastered === true,
+        createdAt: safeDate(n.createdAt),
+        updatedAt: safeDate(n.updatedAt),
+        lastWrong: typeof n.lastWrong === "string" ? n.lastWrong.slice(0, 1000) : "",
+        reason: typeof n.reason === "string" ? n.reason.slice(0, 220) : "",
+        reviewCount: Math.min(999999, Math.max(0, Math.floor(Number(n.reviewCount) || 0))),
+        lastReviewAt: typeof n.lastReviewAt === "string" && Number.isFinite(Date.parse(n.lastReviewAt))
+          ? safeDate(n.lastReviewAt) : ""
+      };
+    });
+
+    return {
+      id,
+      label: p.label.trim().slice(0, 40) || "P2-01",
+      answers,
+      checks,
+      notes
+    };
+  });
+
+  const s = raw.settings || {};
+  return {
+    app: APP_ID,
+    version: 1,
+    activeId: students.some(st => st.id === raw.activeId) ? raw.activeId : students[0].id,
+    settings: {
+      rate: RATES.includes(String(s.rate)) ? String(s.rate) : "0.6",
+      voice: typeof s.voice === "string" ? s.voice.slice(0, 2000) : "",
+      autoWrong: s.autoWrong !== false,
+      readPunct: s.readPunct !== false
+    },
+    students
+  };
+}
+
+let startupWarning = "";
+function loadDB() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? cleanDB(JSON.parse(saved)) : freshDB();
+  } catch (err) {
+    startupWarning = "未能讀取本機舊記錄，本次先以新記錄啟動。請定期匯出 JSON 備份。";
+    return freshDB();
+  }
+}
+
+let db = loadDB();
+
+function student() {
+  return db.students.find(s => s.id === db.activeId) || db.students[0];
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    $("saveStatus").textContent = "作答與老師記錄已自動儲存於本機瀏覽器。";
+    $("storageWarning").hidden = true;
+    return true;
+  } catch (err) {
+    $("saveStatus").textContent = "目前記錄暫存於這個已開啟的頁面。";
+    $("storageWarning").textContent =
+      "瀏覽器未能寫入本機儲存空間。關閉頁面前，請先到「👩‍🏫 老師記錄」匯出 JSON 備份。";
+    $("storageWarning").hidden = false;
+    return false;
+  }
+}
+
+function formatTime(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("zh-HK", { hour12: false });
+}
+
+/* =========================================================
+   4. 答案核對與小二專屬提示
+   ========================================================= */
+function normalise(val, strict) {
+  const txt = String(val || "")
+    .replace(/[‘’ʼ`]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\s+([,.!?;:])/g, "$1")
+    .replace(/([,.!?;:])(?=[A-Za-z])/g, "$1 ");
+  return strict ? txt : txt.toLowerCase();
+}
+
+function bareWords(val) {
+  return normalise(val, false)
+    .replace(/'/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function valuesFor(item) {
+  const saved = student().answers[item.id] || [];
+  return item.answers.map((_, i) => saved[i] || "");
+}
+
+function checkProperNouns(userVal, expected, properNouns) {
+  if (!properNouns || !properNouns.length) return true;
+  const cleanUser = normalise(userVal, true);
+  return properNouns.every(pn => cleanUser.includes(pn));
+}
+
+function grade(item) {
+  const vals = valuesFor(item);
+  const tips = [];
+
+  const flags = item.answers.map((expected, i) => {
+    const raw = vals[i];
+    if (!raw.trim()) return "blank";
+
+    const normUser = normalise(raw, item.strict);
+    const normExp = normalise(expected, item.strict);
+
+    if (normUser === normExp) {
+      if (!item.strict && item.properNouns && !checkProperNouns(raw, expected, item.properNouns)) {
+        tips.push("專有名詞 " + item.properNouns.join("、") + " 開頭必須大寫（例如：an Octopus card）。");
+        return "format";
+      }
+      return "ok";
+    }
+
+    /* 針對小二常見錯誤的貼心診斷 */
+    const lowerUser = normalise(raw, false);
+    const lowerExp = normalise(expected, false);
+
+    if (item.kind === "verb" && i === 1 && lowerExp === "using" && lowerUser === "useing") {
+      tips.push("小提示：use 加上 -ing 時，要先去掉字尾的 e（using）！");
+      return "wrong";
+    }
+
+    if (item.kind === "verb" && item.answers.length === 2 &&
+        bareWords(raw) === bareWords(item.answers.join(" "))) {
+      tips.push("請分開填寫：左格填原形動詞，右格填 -ing 形式。");
+      return "wrong";
+    }
+
+    if (item.kind === "word") {
+      if ((lowerExp === "a hair clip" && lowerUser === "a hairclip") ||
+          (lowerExp === "a hairband" && lowerUser === "a hair band")) {
+        tips.push("留意空格：a hair clip 中間有空格，a hairband 沒有空格！");
+        return "wrong";
+      }
+      const noArtExp = lowerExp.replace(/^(a|an)\s+/, "");
+      const noArtUser = lowerUser.replace(/^(a|an)\s+/, "");
+      if (noArtExp !== lowerExp && lowerUser === noArtExp) {
+        tips.push("物品拼對了！記得加上前面冠詞 a 或 an（留意詞彙表寫法）。");
+        return "wrong";
+      }
+      if (noArtExp !== lowerExp && noArtUser === noArtExp && lowerUser !== lowerExp) {
+        tips.push("留意冠詞 a 與 an 的分別（母音開頭要用 an，如 an umbrella、an Octopus card）。");
+        return "wrong";
+      }
+    }
+
+    if (bareWords(raw) === bareWords(expected)) {
+      if (item.strict) {
+        const expEnd = expected.trim().slice(-1);
+        const userEnd = raw.trim().slice(-1);
+        if (/[.!?]/.test(expEnd) && userEnd !== expEnd) {
+          tips.push("字詞拼對了！請檢查句末標點符號（" + expEnd + "）。");
+        } else {
+          tips.push("字詞大致拼對了！請檢查大寫字母、撇號（'）或標點符號。");
+        }
+      } else {
+        tips.push("詞語題不需加上句末標點符號。");
+      }
+      return "format";
+    }
+
+    return "wrong";
+  });
+
+  return {
+    flags,
+    tips,
+    empty: flags.every(f => f === "blank"),
+    correct: flags.every(f => f === "ok")
+  };
+}
+
+function issueSummary(result) {
+  if (result.tips.length) return result.tips[0];
+  if (result.flags.includes("wrong")) return "拼字、漏字或詞序需要重溫";
+  if (result.flags.includes("blank")) return "答案尚未填寫完整";
+  return "大寫字母或標點符號需要檢查";
+}
+
+/* =========================================================
+   5. 老師記錄與針對性重溫
+   ========================================================= */
+function noteFor(item) {
+  if (item.noteId) {
+    return student().notes.find(n => n.id === item.noteId);
+  }
+  const sourceId = item.sourceId || item.id;
+  return student().notes.find(n => n.sourceId === sourceId);
+}
+
+function makeNote(sourceId, targets = [], memo = "") {
+  const stamp = nowISO();
+  return {
+    id: uid(),
+    sourceId,
+    targets,
+    memo,
+    mastered: false,
+    createdAt: stamp,
+    updatedAt: stamp,
+    lastWrong: "",
+    reason: "",
+    reviewCount: 0,
+    lastReviewAt: ""
+  };
+}
+
+function ensureNote(item) {
+  let note = noteFor(item);
+  if (!note) {
+    const sourceId = item.sourceId || item.id;
+    note = makeNote(BY_ID.has(sourceId) ? sourceId : null);
+    student().notes.push(note);
+  }
+  note.mastered = false;
+  note.updatedAt = nowISO();
+  return note;
+}
+
+function clearReviewAnswers(noteId) {
+  const prefix = "R_" + noteId + "_";
+  for (const key of Object.keys(student().answers)) {
+    if (key.startsWith(prefix)) {
+      delete student().answers[key];
+      delete student().checks[key];
+    }
+  }
+}
+
+function itemsForNote(note) {
+  const original = BY_ID.get(note.sourceId);
+
+  if (note.targets.length) {
+    return note.targets.map((target, i) => {
+      const isSentence = /[.!?]$/.test(target.trim());
+      return {
+        id: "R_" + note.id + "_" + i,
+        sourceId: note.sourceId,
+        noteId: note.id,
+        origin: original ? original.origin + " · 指定字詞" : "老師補充字詞",
+        answers: [target],
+        kind: isSentence ? "sentence" : "word",
+        strict: isSentence,
+        punctuation: isSentence,
+        svgKey: original && original.svgKey ? original.svgKey : "star",
+        meaning: "",
+        properNouns: target.includes("Octopus") ? ["Octopus"] : []
+      };
+    });
+  }
+
+  if (original) {
+    return [{
+      ...original,
+      id: "R_" + note.id + "_full",
+      sourceId: original.id,
+      noteId: note.id,
+      origin: original.origin + " · 整題重溫"
+    }];
+  }
+
+  return [];
+}
+
+function reviewItems() {
+  return student().notes.filter(n => !n.mastered).flatMap(itemsForNote);
+}
+
+function sourceText(note) {
+  const orig = BY_ID.get(note.sourceId);
+  return orig ? orig.answers.join(" | ") : note.targets.join(" / ");
+}
+
+/* 提取句子／詞語中的可點選單字標籤（方便老師快速記錄不熟字詞） */
+function extractChips(item) {
+  const chips = [];
+  const seen = new Set();
+  const add = token => {
+    const clean = token.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      chips.push(clean);
+    }
+  };
+
+  if (item.kind === "word") {
+    add(item.answers[0]);
+  }
+  for (const ans of item.answers) {
+    const words = ans.match(/[A-Za-z]+(?:['’][A-Za-z]+)?/g) || [];
+    for (const w of words) add(w);
+  }
+  return chips;
+}
+
+/* =========================================================
+   6. 語音引擎：6 段語速＋標點朗讀＋3 秒停頓倒數
+   ========================================================= */
+const HAS_SPEECH = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const synth = HAS_SPEECH ? window.speechSynthesis : null;
+
+let englishVoices = [];
+let speechGen = 0;
+let gapTimer = null;
+let countdownTimer = null;
+let startDelayTimer = null;
+let activeUtterance = null;
+let speechActive = false;
+
+function voicePriority(v) {
+  return (/^en[-_]GB$/i.test(v.lang) ? 100 : 0) +
+         (/^en[-_]AU$/i.test(v.lang) ? 30 : 0) +
+         (v.localService ? 12 : 0) +
+         (v.default ? 2 : 0);
+}
+
+function populateVoices() {
+  const select = $("voice");
+  if (!HAS_SPEECH) {
+    select.replaceChildren(el("option", "", "此瀏覽器不支援語音朗讀"));
+    select.disabled = true;
+    $("rate").disabled = true;
+    return;
+  }
+
+  const wanted = db.settings.voice || select.value;
+  try {
+    englishVoices = synth.getVoices()
+      .filter(v => /^en(?:[-_]|$)/i.test(v.lang))
+      .sort((a, b) => voicePriority(b) - voicePriority(a) || a.name.localeCompare(b.name));
+  } catch (e) {
+    englishVoices = [];
+  }
+
+  select.replaceChildren();
+  if (!englishVoices.length) {
+    const opt = el("option", "", "預設英語聲音（載入中）");
+    opt.value = "";
+    select.append(opt);
+    return;
+  }
+
+  for (const v of englishVoices) {
+    const opt = el("option", "", v.name + " · " + v.lang + (v.localService ? "（本機）" : "（線上）"));
+    opt.value = v.voiceURI;
+    select.append(opt);
+  }
+
+  select.value = englishVoices.some(v => v.voiceURI === wanted)
+    ? wanted : englishVoices[0].voiceURI;
+}
+
+function sentenceWithPunctuation(text) {
+  const marks = {
+    ".": ". Full stop. ",
+    "?": "? Question mark. ",
+    "!": "! Exclamation mark. ",
+    ",": ", comma, ",
+    ";": "; semicolon, ",
+    ":": ": colon, "
+  };
+
+  let spoken = text.replace(/[.,!?;:]/g, m => marks[m]);
+
+  /* 朗讀所有格或縮寫的 apostrophe 提示（例如 Bob's / Sam's） */
+  const aposWords = [...new Set(text.match(/\b[A-Za-z]+['’][A-Za-z]+\b/g) || [])];
+  for (const rawWord of aposWords) {
+    const word = rawWord.replace(/’/g, "'");
+    const suffix = word.split("'")[1];
+    if (suffix.length === 1) {
+      spoken += " " + word + ": apostrophe before " + suffix.toUpperCase() + ".";
+    } else {
+      spoken += " " + word + ": this word has an apostrophe.";
+    }
+  }
+  return spoken.trim();
+}
+
+function splitLongText(text, rate) {
+  const pieces = text.match(/[^.!?]+[.!?]?/g) || [text];
+  const wordLimit = rate <= 0.3 ? 6 : 24;
+  const out = [];
+  for (const piece of pieces) {
+    const words = piece.trim().split(/\s+/).filter(Boolean);
+    for (let i = 0; i < words.length; i += wordLimit) {
+      out.push(words.slice(i, i + wordLimit).join(" "));
+    }
+  }
+  return out.filter(Boolean);
+}
+
+/* 回傳該題要依序朗讀的段落（含題內小停頓毫秒數） */
+function buildItemSteps(item, rate) {
+  /* Part B 動詞組：先讀原形，輕停 600ms，再讀 -ing 形式 */
+  if (item.answers.length === 2) {
+    return [
+      { text: item.answers[0], pauseAfter: 600 },
+      { text: item.answers[1], pauseAfter: 0 }
+    ];
+  }
+
+  const text = (item.punctuation && db.settings.readPunct)
+    ? sentenceWithPunctuation(item.answers[0])
+    : item.answers[0];
+
+  const chunks = splitLongText(text, rate);
+  return chunks.map(c => ({ text: c, pauseAfter: 0 }));
+}
+
+function clearHighlights() {
+  for (const ref of cardRefs.values()) {
+    ref.card.classList.remove("playing");
+  }
+}
+
+function setStatus(text, mode = "") {
+  const p = $("playStatus");
+  p.textContent = text;
+  p.className = "play-status" + (mode ? " " + mode : "");
+}
+
+function stopSpeech(message = "已停止播放。") {
+  speechGen++;
+  if (gapTimer !== null) { clearTimeout(gapTimer); gapTimer = null; }
+  if (countdownTimer !== null) { clearInterval(countdownTimer); countdownTimer = null; }
+  if (startDelayTimer !== null) { clearTimeout(startDelayTimer); startDelayTimer = null; }
+  speechActive = false;
+  activeUtterance = null;
+  if (synth) {
+    try { synth.cancel(); } catch (e) {}
+  }
+  clearHighlights();
+  $("stopSpeech").disabled = true;
+  if (message !== null) setStatus(message);
+}
+
+function playItems(items) {
+  if (!HAS_SPEECH) {
+    notify("此瀏覽器沒有內置語音朗讀功能，建議改用 Chrome、Edge 或 Safari。");
+    return;
+  }
+  if (!items.length) {
+    notify("目前沒有可播放的題目。");
+    return;
+  }
+
+  stopSpeech(null);
+  const gen = speechGen;
+  const list = items.slice();
+  const rate = Number($("rate").value);
+  const voice = englishVoices.find(v => v.voiceURI === $("voice").value);
+
+  speechActive = true;
+  $("stopSpeech").disabled = false;
+  let itemIdx = 0;
+
+  try {
+    if (synth.paused) synth.resume();
+  } catch (e) {}
+
+  function finishAll() {
+    if (gen !== speechGen) return;
+    speechActive = false;
+    activeUtterance = null;
+    clearHighlights();
+    $("stopSpeech").disabled = true;
+    setStatus("✅ 全部播放完成！");
+  }
+
+  function playOneItem() {
+    if (gen !== speechGen) return;
+    const item = list[itemIdx];
+    const steps = buildItemSteps(item, rate);
+    let stepIdx = 0;
+
+    clearHighlights();
+    const ref = cardRefs.get(item.id);
+    if (ref) {
+      ref.card.classList.add("playing");
+      const reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      ref.card.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+
+    const progress = list.length > 1 ? "（第 " + (itemIdx + 1) + " / " + list.length + " 題）" : "";
+    setStatus("🔊 正在播放：" + item.origin + progress + " · 語速 " + rate + "×", "active");
+
+    function speakStep() {
+      if (gen !== speechGen) return;
+
+      if (stepIdx >= steps.length) {
+        activeUtterance = null;
+        if (itemIdx >= list.length - 1) {
+          finishAll();
+          return;
+        }
+
+        /* 每一整題播完後，準確停頓 3 秒（含即時倒數顯示） */
+        let left = 3;
+        setStatus("⏳ 本題已讀完，停頓 3 秒後讀下一題（倒數 " + left + " 秒）……", "pausing");
+        countdownTimer = setInterval(() => {
+          if (gen !== speechGen) { clearInterval(countdownTimer); countdownTimer = null; return; }
+          left--;
+          if (left > 0) {
+            setStatus("⏳ 本題已讀完，停頓 3 秒後讀下一題（倒數 " + left + " 秒）……", "pausing");
+          }
+        }, 1000);
+
+        gapTimer = setTimeout(() => {
+          gapTimer = null;
+          if (countdownTimer !== null) { clearInterval(countdownTimer); countdownTimer = null; }
+          if (gen !== speechGen) return;
+          itemIdx++;
+          playOneItem();
+        }, 3000);
+        return;
+      }
+
+      const step = steps[stepIdx];
+      const u = new SpeechSynthesisUtterance(step.text);
+      u.lang = voice ? voice.lang.replace("_", "-") : "en-GB";
+      if (voice) u.voice = voice;
+      u.rate = rate;
+      u.pitch = 1;
+      u.volume = 1;
+
+      let done = false;
+      activeUtterance = u;
+
+      u.onend = () => {
+        if (done || gen !== speechGen) return;
+        done = true;
+        stepIdx++;
+        if (step.pauseAfter > 0 && stepIdx < steps.length) {
+          gapTimer = setTimeout(() => {
+            gapTimer = null;
+            if (gen !== speechGen) return;
+            speakStep();
+          }, step.pauseAfter);
+        } else {
+          speakStep();
+        }
+      };
+
+      u.onerror = ev => {
+        if (done || gen !== speechGen) return;
+        done = true;
+        if (ev.error === "canceled" || ev.error === "interrupted") return;
+        stopSpeech("語音未能播放（" + (ev.error || "未知原因") + "）。請嘗試改選另一個英語語音並檢查音量。");
+      };
+
+      try {
+        synth.speak(u);
+      } catch (e) {
+        stopSpeech("未能啟動語音朗讀，請更換語音後再試。");
+      }
+    }
+
+    speakStep();
+  }
+
+  /* 給予瀏覽器短暫緩衝，避免 cancel() 後立即 speak() 被忽略 */
+  startDelayTimer = setTimeout(() => {
+    startDelayTimer = null;
+    if (gen !== speechGen) return;
+    playOneItem();
+  }, 60);
+}
+
+/* =========================================================
+   7. 畫面渲染：練習頁
+   ========================================================= */
+let page = "A";
+let cMode = "words";
+let visibleItems = [];
+const cardRefs = new Map();
+
+function currentItems() {
+  if (page === "A") return PART_A;
+  if (page === "B") return PART_B;
+  if (page === "C") return cMode === "words" ? C_WORDS : C_UNSEEN;
+  if (page === "review") return reviewItems();
+  return [];
+}
+
+function renderProfiles() {
+  const sel = $("studentSelect");
+  sel.replaceChildren();
+  for (const s of db.students) {
+    const opt = el("option", "", s.label);
+    opt.value = s.id;
+    sel.append(opt);
+  }
+  sel.value = db.activeId;
+}
+
+function updateRecordSummary() {
+  const notes = student().notes;
+  const pending = notes.filter(n => !n.mastered).length;
+  const mastered = notes.length - pending;
+  const count = reviewItems().length;
+
+  $("reviewNav").textContent = "⭐ 重溫練習（" + count + "）";
+  $("recordStats").textContent =
+    "學生：" + student().label + " ｜ 記錄共 " + notes.length +
+    " 項 ｜ 待重溫 " + pending + " 項 ｜ 已掌握 " + mastered + " 項";
+}
+
+function updateScore() {
+  let checked = 0;
+  let correct = 0;
+  for (const item of visibleItems) {
+    if (!hasOwn(student().checks, item.id)) continue;
+    const res = grade(item);
+    if (res.empty) continue;
+    checked++;
+    if (res.correct) correct++;
+  }
+  $("score").textContent = "已核對 " + checked + " / " + visibleItems.length + " 題　完全正確：" + correct + " 題";
+}
+
+function refreshStar(item) {
+  const ref = cardRefs.get(item.id);
+  if (!ref || !ref.star) return;
+  const note = noteFor(item);
+  ref.star.textContent = note && !note.mastered ? "★ 已加入重溫" : "☆ 加入重溫";
+}
+
+function paintResult(item) {
+  const ref = cardRefs.get(item.id);
+  if (!ref) return;
+
+  ref.card.classList.remove("correct", "retry");
+  ref.feedback.className = "feedback";
+  ref.inputs.forEach(inp => inp.setAttribute("aria-invalid", "false"));
+
+  if (!hasOwn(student().checks, item.id)) {
+    ref.feedback.textContent = "";
+    refreshStar(item);
+    return;
+  }
+
+  const res = grade(item);
+  if (res.empty) {
+    ref.feedback.textContent = "請先聆聽發音，再填寫答案。";
+    return;
+  }
+
+  res.flags.forEach((flag, i) => {
+    ref.inputs[i].setAttribute("aria-invalid", flag !== "ok" ? "true" : "false");
+  });
+
+  if (res.correct) {
+    ref.card.classList.add("correct");
+    ref.feedback.classList.add("good");
+    ref.feedback.textContent = "🎉 答對了！做得好！";
+  } else {
+    ref.card.classList.add("retry");
+    ref.feedback.classList.add("again");
+
+    if (res.tips.length) {
+      ref.feedback.textContent = "✏️ " + res.tips[0];
+    } else if (item.answers.length === 2) {
+      const names = ["原形動詞", "-ing 形式"];
+      const map = { ok: "✅ 正確", blank: "未填寫", format: "請檢查多餘符號", wrong: "請再檢查拼字" };
+      ref.feedback.textContent = res.flags.map((f, i) => names[i] + "：" + map[f]).join("；");
+    } else {
+      ref.feedback.textContent = "✏️ 再聽一次，檢查拼字、漏字或詞序。需要時可按「顯示答案」。";
+    }
+  }
+
+  refreshStar(item);
+}
+
+function checkItem(item, save = true) {
+  const res = grade(item);
+  const ref = cardRefs.get(item.id);
+
+  if (res.empty) {
+    if (ref) {
+      ref.feedback.className = "feedback again";
+      ref.feedback.textContent = "請先填寫答案，再按核對。";
+    }
+    return;
+  }
+
+  student().checks[item.id] = nowISO();
+
+  if (item.noteId) {
+    const note = noteFor(item);
+    if (note) {
+      note.reviewCount++;
+      note.lastReviewAt = nowISO();
+      note.updatedAt = nowISO();
+      if (!res.correct) {
+        note.mastered = false;
+        note.lastWrong = valuesFor(item).map(v => v || "[未填]").join(" | ");
+        note.reason = issueSummary(res);
+      }
+    }
+  } else if (!res.correct && db.settings.autoWrong) {
+    const note = ensureNote(item);
+    note.lastWrong = valuesFor(item).map(v => v || "[未填]").join(" | ");
+    note.reason = issueSummary(res);
+  }
+
+  paintResult(item);
+  updateScore();
+  updateRecordSummary();
+  if (save) saveDB();
+}
+
+function createCard(item, index) {
+  const card = el("article", "card" + (item.kind === "sentence" ? " sentence" : ""));
+
+  const head = el("div", "card-head");
+  const num = el("div", "item-number");
+  num.append(el("span", "number-dot", String(index + 1)), el("span", "", "第 " + (index + 1) + " 題"));
+
+  const listenBtn = btn("🔊 聆聽", () => playItems([item]), "primary");
+  listenBtn.disabled = !HAS_SPEECH;
+  head.append(num, listenBtn);
+  card.append(head);
+
+  if (page === "review") {
+    card.append(el("span", "origin-tag", item.origin));
+  }
+
+  /* 顯示專屬 SVG 圖像 */
+  if (item.svgKey && hasOwn(SVG_ICONS, item.svgKey)) {
+    const pic = el("div", "picture");
+    const box = el("div", "svg-box");
+    box.innerHTML = SVG_ICONS[item.svgKey]; // 僅讀取靜態內置常數
+    pic.append(box);
+    if (item.meaning) {
+      pic.append(el("div", "picture-caption", item.meaning));
+    }
+    card.append(pic);
+  }
+
+  const fields = el("div", "answer-fields" + (item.answers.length === 2 ? " two" : ""));
+  const inputs = [];
+  const saved = valuesFor(item);
+  const fbId = "fb-" + item.id;
+
+  item.answers.forEach((_, idx) => {
+    const input = el(item.kind === "sentence" ? "textarea" : "input", "answer-input");
+    if (input.tagName === "INPUT") input.type = "text";
+    else input.rows = 2;
+
+    input.value = saved[idx];
+    input.maxLength = 500;
+    input.lang = "en";
+    input.spellcheck = false;
+    input.autocomplete = "off";
+    input.setAttribute("autocorrect", "off");
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("aria-describedby", fbId);
+    input.setAttribute("aria-invalid", "false");
+
+    const fLabel = item.answers.length === 2
+      ? (idx === 0 ? "原形動詞（Base form）" : "-ing 形式")
+      : "我的答案";
+    input.placeholder = "聆聽發音後，在這裡輸入英文答案";
+
+    input.addEventListener("input", () => {
+      const arr = valuesFor(item);
+      arr[idx] = input.value;
+      student().answers[item.id] = arr;
+      delete student().checks[item.id];
+      paintResult(item);
+      updateScore();
+      saveDB();
+    });
+
+    /* 在單行輸入框按 Enter 立即核對 */
+    if (input.tagName === "INPUT") {
+      input.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          checkItem(item);
+        }
+      });
+    }
+
+    inputs.push(input);
+    fields.append(labelled(fLabel, input));
+  });
+  card.append(fields);
+
+  const actions = el("div", "actions");
+  actions.append(btn("✓ 核對", () => checkItem(item), "primary"));
+
+  const ansBox = el("div", "answer-reveal en");
+  ansBox.lang = "en";
+  ansBox.hidden = true;
+  const ansStrong = el("strong", "", "正確答案：");
+  ansBox.append(ansStrong, document.createTextNode("\n" + item.answers.join("  |  ")));
+
+  const showBtn = btn("👁 顯示答案", () => {
+    ansBox.hidden = !ansBox.hidden;
+    showBtn.textContent = ansBox.hidden ? "👁 顯示答案" : "隱藏答案";
+    showBtn.setAttribute("aria-expanded", String(!ansBox.hidden));
+  });
+  showBtn.setAttribute("aria-expanded", "false");
+  actions.append(showBtn);
+
+  let star = null;
+  if (!item.noteId) {
+    star = btn("☆ 加入重溫", () => {
+      ensureNote(item);
+      saveDB();
+      refreshStar(item);
+      updateRecordSummary();
+      notify("已把「" + item.origin + "」加入待重溫清單。老師可再點選不熟單字。");
+    });
+    actions.append(star);
+  }
+
+  const fb = el("p", "feedback");
+  fb.id = fbId;
+  fb.setAttribute("role", "status");
+  fb.setAttribute("aria-live", "polite");
+
+  card.append(actions, fb, ansBox);
+
+  /* 老師快捷標記區（含一按選字標籤） */
+  if (!item.noteId) {
+    const details = el("details");
+    details.append(el("summary", "", "👩‍🏫 老師：記錄本題不熟字詞"));
+
+    const existing = noteFor(item);
+    const targetsArea = el("textarea");
+    targetsArea.rows = 3;
+    targetsArea.maxLength = 5000;
+    targetsArea.lang = "en";
+    targetsArea.spellcheck = false;
+    targetsArea.placeholder = "每行一項不熟的單字或短語；留空則代表下一次重練整題";
+    targetsArea.value = existing ? existing.targets.join("\n") : "";
+
+    const chips = extractChips(item);
+    const chipBtns = [];
+
+    function syncChips() {
+      const currentList = splitTargets(targetsArea.value).map(t => t.toLowerCase());
+      chipBtns.forEach(({ token, node }) => {
+        node.classList.toggle("selected", currentList.includes(token.toLowerCase()));
+      });
+    }
+
+    if (chips.length) {
+      details.append(el("p", "chip-help", "快捷點選學生不認識的字詞（再按可取消）："));
+      const chipWrap = el("div", "word-chips");
+      for (const token of chips) {
+        const cBtn = btn(token, () => {
+          const list = splitTargets(targetsArea.value);
+          const idx = list.findIndex(t => t.toLowerCase() === token.toLowerCase());
+          if (idx >= 0) list.splice(idx, 1);
+          else list.push(token);
+          targetsArea.value = list.join("\n");
+          syncChips();
+        }, "word-chip");
+        chipBtns.push({ token, node: cBtn });
+        chipWrap.append(cBtn);
+      }
+      details.append(chipWrap);
+      syncChips();
+    }
+
+    targetsArea.addEventListener("input", syncChips);
+
+    const memoArea = el("textarea");
+    memoArea.rows = 2;
+    memoArea.maxLength = 1500;
+    memoArea.placeholder = "老師備註（例如：混淆 third 與 three；忘記問號）";
+    memoArea.value = existing ? existing.memo : "";
+
+    details.append(
+      labelled("不熟字詞（每行一項）", targetsArea),
+      labelled("老師備註", memoArea)
+    );
+
+    const saveRow = el("div", "actions");
+    saveRow.append(btn("💾 儲存並加入重溫", () => {
+      const note = ensureNote(item);
+      note.targets = splitTargets(targetsArea.value);
+      note.memo = memoArea.value.trim();
+      note.updatedAt = nowISO();
+      clearReviewAnswers(note.id);
+      saveDB();
+      refreshStar(item);
+      updateRecordSummary();
+      notify(
+        note.targets.length
+          ? "已記錄 " + note.targets.length + " 個不熟字詞，下一次到「⭐ 重溫練習」即可針對操練。"
+          : "已加入重溫清單（整題重練）。"
+      );
+    }, "primary"));
+
+    details.append(saveRow);
+    card.append(details);
+  }
+
+  cardRefs.set(item.id, { card, inputs, feedback: fb, star });
+  paintResult(item);
+  return card;
+}
+
+function renderPage() {
+  cardRefs.clear();
+  $("cards").replaceChildren();
+
+  document.querySelectorAll("[data-page]").forEach(b => {
+    const active = b.dataset.page === page;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+
+  $("lessonPanel").hidden = page === "teacher";
+  $("teacherPanel").hidden = page !== "teacher";
+
+  visibleItems = currentItems();
+  $("playAll").disabled = !HAS_SPEECH || page === "teacher" || visibleItems.length === 0;
+
+  if (page === "teacher") {
+    renderTeacher();
+    updateRecordSummary();
+    return;
+  }
+
+  $("cModes").hidden = page !== "C";
+  document.querySelectorAll("[data-cmode]").forEach(b => {
+    const active = b.dataset.cmode === cMode;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+
+  const titles = {
+    A: "第一部份 Part A：句子默寫（LOE 2A Unit 3 & 4）",
+    B: "第二部份 Part B：Verb Table 4",
+    C: cMode === "words"
+      ? "第三部份 Part C：Personal belongings（LOE P.84–85）"
+      : "第三部份 Part C：自編 Unseen 延伸句子",
+    review: "⭐ 針對性重溫練習（" + student().label + "）"
+  };
+
+  const hints = {
+    A: "共 12 題。請聆聽完整英文句子及標點提示，填寫答案並核對。留意大寫字母、問號（?）、句號（.）及 Bob's 的撇號（'）。",
+    B: "共 5 組動詞。看圖並聆聽發音，分開填寫原形動詞及 -ing 形式（留意 use → using 的拼字變化）。",
+    C: cMode === "words"
+      ? "共 15 項個人物品詞語。請配合圖像提示與發音填寫答案，留意冠詞 a / an、空格（a hair clip vs a hairband）及 Octopus 大寫。"
+      : "以下 12 句為老師／系統自編的延伸練習，結合個人物品詞語與 Unit 3–4 句型（並非課本原文或正式默書題目）。",
+    review: "這裡只會顯示本生未掌握的單字、短語或句子，適合下一次上堂重點複習。答對後請由老師到「👩‍🏫 老師記錄」確認已掌握。"
+  };
+
+  $("pageTitle").textContent = titles[page];
+  $("pageHint").textContent = hints[page];
+  $("punctuationHelp").hidden = !visibleItems.some(it => it.punctuation);
+  $("checkAll").disabled = visibleItems.length === 0;
+  $("clearAnswers").disabled = visibleItems.length === 0;
+
+  if (!visibleItems.length) {
+    $("cards").append(el("div", "empty", "目前沒有待重溫題目 🎉！可在各題按「☆ 加入重溫」，或在「👩‍🏫 老師記錄」新增需要重點操練的字詞。"));
+  } else {
+    visibleItems.forEach((item, idx) => $("cards").append(createCard(item, idx)));
+  }
+
+  updateScore();
+  updateRecordSummary();
+}
+
+function switchPage(next) {
+  stopSpeech("已切換頁面；按「🔊 聆聽」或「▶ 全部播放」開始。");
+  page = next;
+  renderPage();
+}
+
+/* =========================================================
+   8. 老師記錄頁渲染
+   ========================================================= */
+function noteMeta(note) {
+  return "建立：" + formatTime(note.createdAt) +
+    " ｜ 更新：" + formatTime(note.updatedAt) +
+    " ｜ 重溫核對：" + note.reviewCount + " 次" +
+    " ｜ 最近重溫：" + formatTime(note.lastReviewAt);
+}
+
+function renderTeacher() {
+  $("teacherTitle").textContent = "👩‍🏫 老師記錄 · " + student().label;
+  const list = $("noteList");
+  list.replaceChildren();
+
+  if (!student().notes.length) {
+    list.append(el("div", "empty", "此學生暫時沒有不熟字詞記錄。當學生答錯題目，或老師在各題／上方手動記錄後，項目便會顯示在這裡。"));
+    updateRecordSummary();
+    return;
+  }
+
+  for (const note of student().notes.slice().reverse()) {
+    const orig = BY_ID.get(note.sourceId);
+    const card = el("article", "note-card");
+
+    const top = el("div", "note-header");
+    top.append(
+      el("h3", "", orig ? orig.origin : "老師補充／Previous Knowledge"),
+      el("span", "status-pill " + (note.mastered ? "mastered" : "pending"),
+        note.mastered ? "✅ 老師已確認掌握" : "⭐ 待針對重溫")
+    );
+    card.append(top);
+
+    card.append(el("p", "note-source en",
+      orig ? "原題：" + orig.answers.join("  |  ") : "老師手動新增之補充練習內容"));
+
+    if (note.lastWrong) {
+      card.append(el("p", "wrong-box",
+        "最近錯誤作答：「" + note.lastWrong + "」" + (note.reason ? " — " + note.reason : "")));
+    }
+
+    const grid = el("div", "note-grid");
+
+    const targets = el("textarea");
+    targets.rows = 4;
+    targets.maxLength = 5000;
+    targets.lang = "en";
+    targets.spellcheck = false;
+    targets.value = note.targets.join("\n");
+    targets.placeholder = orig ? "每行填一項不熟字詞；留空代表重練整題" : "每行填一個英文單字、短語或句子";
+
+    const memo = el("textarea");
+    memo.rows = 4;
+    memo.maxLength = 1500;
+    memo.value = note.memo;
+    memo.placeholder = "老師觀察或跟進備註";
+
+    const statusSel = el("select");
+    [["pending", "需要重溫（出現在 ⭐ 重溫練習）"], ["mastered", "老師確認：已掌握"]].forEach(([v, t]) => {
+      const o = el("option", "", t);
+      o.value = v;
+      statusSel.append(o);
+    });
+    statusSel.value = note.mastered ? "mastered" : "pending";
+
+    grid.append(
+      labelled("不熟字詞（每行一項）", targets),
+      labelled("老師備註", memo),
+      labelled("掌握狀態", statusSel)
+    );
+
+    const meta = el("p", "note-meta", noteMeta(note));
+
+    function commit(redrawStatus = false) {
+      note.updatedAt = nowISO();
+      saveDB();
+      meta.textContent = noteMeta(note);
+      updateRecordSummary();
+      if (redrawStatus) renderTeacher();
+    }
+
+    targets.addEventListener("input", () => {
+      if (speechActive) stopSpeech("重溫字詞已修改，請重新播放。");
+      note.targets = splitTargets(targets.value);
+      clearReviewAnswers(note.id);
+      commit();
+    });
+
+    memo.addEventListener("input", () => {
+      note.memo = memo.value;
+      commit();
+    });
+
+    statusSel.addEventListener("change", () => {
+      note.mastered = statusSel.value === "mastered";
+      commit(true);
+    });
+
+    const acts = el("div", "actions");
+    const preview = btn("🔊 試聽重溫內容", () => {
+      const items = itemsForNote(note);
+      if (items.length) playItems(items);
+      else notify("請先填寫需要重溫的英文內容。");
+    });
+    preview.disabled = !HAS_SPEECH;
+
+    acts.append(
+      preview,
+      btn("刪除此記錄", () => {
+        if (!confirm("確定刪除此筆老師記錄？（原題作答仍會保留）")) return;
+        stopSpeech();
+        clearReviewAnswers(note.id);
+        student().notes = student().notes.filter(n => n.id !== note.id);
+        saveDB();
+        renderTeacher();
+        updateRecordSummary();
+      }, "danger")
+    );
+
+    card.append(grid, acts, meta);
+    list.append(card);
+  }
+
+  updateRecordSummary();
+}
+
+/* =========================================================
+   9. 匯出 CSV、JSON 備份與匯入
+   ========================================================= */
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function csvCell(val) {
+  let s = String(val == null ? "" : val);
+  if (/^\s*[=+\-@]/.test(s) || /^[\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function exportCSV() {
+  const headers = [
+    "學生代號", "來源", "原題／補充內容", "不熟字詞清單",
+    "老師備註", "掌握狀態", "最近錯答", "診斷提示",
+    "建立時間", "更新時間", "重溫次數", "最近重溫時間"
+  ];
+  const rows = student().notes.map(n => {
+    const orig = BY_ID.get(n.sourceId);
+    return [
+      student().label,
+      orig ? orig.origin : "Previous Knowledge / 補充",
+      sourceText(n),
+      n.targets.length ? n.targets.join("\n") : "整題重溫",
+      n.memo,
+      n.mastered ? "已掌握" : "需要重溫",
+      n.lastWrong,
+      n.reason,
+      n.createdAt,
+      n.updatedAt,
+      n.reviewCount,
+      n.lastReviewAt
+    ];
+  });
+
+  const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n");
+  downloadFile("MSP2-Dictation4-" + student().label + "-Records.csv", csv, "text/csv;charset=utf-8");
+  notify("已匯出「" + student().label + "」的老師記錄 CSV。");
+}
+
+/* =========================================================
+   10. 事件綁定與啟動
+   ========================================================= */
+document.querySelectorAll("[data-page]").forEach(b => {
+  b.addEventListener("click", () => switchPage(b.dataset.page));
+});
+
+document.querySelectorAll("[data-cmode]").forEach(b => {
+  b.addEventListener("click", () => {
+    stopSpeech("已切換第三部份模式。");
+    cMode = b.dataset.cmode;
+    renderPage();
+  });
+});
+
+$("playAll").addEventListener("click", () => playItems(visibleItems));
+$("stopSpeech").addEventListener("click", () => stopSpeech());
+
+$("rate").addEventListener("change", () => {
+  stopSpeech("語速已調校至 " + $("rate").value + "×，請重新播放。");
+  db.settings.rate = $("rate").value;
+  saveDB();
+});
+
+$("voice").addEventListener("change", () => {
+  stopSpeech("英語語音已更改，請重新播放。");
+  db.settings.voice = $("voice").value;
+  saveDB();
+});
+
+$("autoWrong").addEventListener("change", () => {
+  db.settings.autoWrong = $("autoWrong").checked;
+  saveDB();
+});
+
+$("readPunct").addEventListener("change", () => {
+  stopSpeech("標點朗讀設定已更改。");
+  db.settings.readPunct = $("readPunct").checked;
+  saveDB();
+});
+
+$("studentSelect").addEventListener("change", () => {
+  stopSpeech("已切換學生代號。");
+  db.activeId = $("studentSelect").value;
+  saveDB();
+  renderPage();
+});
+
+function addOrSwitchStudent() {
+  const label = $("newStudent").value.trim().slice(0, 40);
+  if (!label) {
+    notify("請先輸入學生代號（例如：P2A-05）。");
+    $("newStudent").focus();
+    return;
+  }
+
+  let target = db.students.find(s => s.label.toLowerCase() === label.toLowerCase());
+  if (!target) {
+    if (db.students.length >= 120) {
+      notify("本機已儲存 120 個學生代號，請先匯出 JSON 備份並清理舊資料。");
+      return;
+    }
+    target = newStudent(label);
+    db.students.push(target);
+  }
+
+  stopSpeech("已切換學生。");
+  db.activeId = target.id;
+  $("newStudent").value = "";
+  saveDB();
+  renderProfiles();
+  renderPage();
+  notify("已切換至學生：" + target.label);
+}
+
+$("addStudent").addEventListener("click", addOrSwitchStudent);
+$("newStudent").addEventListener("keydown", ev => {
+  if (ev.key === "Enter") { ev.preventDefault(); addOrSwitchStudent(); }
+});
+
+$("checkAll").addEventListener("click", () => {
+  for (const item of visibleItems) checkItem(item, false);
+  saveDB();
+  updateScore();
+  updateRecordSummary();
+});
+
+$("clearAnswers").addEventListener("click", () => {
+  if (!confirm("確定清空本頁作答及核對狀態？（老師記錄及待重溫清單會保留）")) return;
+  stopSpeech();
+  for (const item of visibleItems) {
+    delete student().answers[item.id];
+    delete student().checks[item.id];
+  }
+  saveDB();
+  renderPage();
+  notify("已清空本頁作答；老師記錄仍然完整保留。");
+});
+
+$("addManual").addEventListener("click", () => {
+  const targets = splitTargets($("manualTargets").value);
+  if (!targets.length) {
+    notify("請輸入至少一項英文單字、短語或句子。");
+    $("manualTargets").focus();
+    return;
+  }
+  student().notes.push(makeNote(null, targets, $("manualMemo").value.trim()));
+  $("manualTargets").value = "";
+  $("manualMemo").value = "";
+  saveDB();
+  renderTeacher();
+  updateRecordSummary();
+  notify("已新增補充字詞，現可到頂部「⭐ 重溫練習」操練。");
+});
+
+$("exportCSV").addEventListener("click", exportCSV);
+$("printNotes").addEventListener("click", () => window.print());
+
+$("exportJSON").addEventListener("click", () => {
+  downloadFile("MSP2-Dictation4-Backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
+  notify("已匯出全部學生的 JSON 備份，請妥善保存。");
+});
+
+$("importJSON").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 5 * 1024 * 1024) throw new Error("檔案過大（上限 5 MB）。");
+    const imported = cleanDB(JSON.parse(await file.text()));
+    const ok = confirm(
+      "此備份包含 " + imported.students.length + " 個學生代號。\n\n" +
+      "匯入後會取代本教材目前儲存的全部學生記錄。\n確定匯入？"
+    );
+    if (!ok) return;
+    stopSpeech("已匯入備份。");
+    db = imported;
+    $("rate").value = db.settings.rate;
+    $("autoWrong").checked = db.settings.autoWrong;
+    $("readPunct").checked = db.settings.readPunct;
+    renderProfiles();
+    populateVoices();
+    saveDB();
+    renderPage();
+    notify("備份已成功匯入！");
+  } catch (err) {
+    alert("匯入失敗：" + err.message);
+  } finally {
+    ev.target.value = "";
+  }
+});
+
+$("deleteStudent").addEventListener("click", () => {
+  const cur = student();
+  if (!confirm("確定刪除「" + cur.label + "」的所有本機作答及老師記錄？此動作無法復原。")) return;
+  stopSpeech();
+  db.students = db.students.filter(s => s.id !== cur.id);
+  if (!db.students.length) db.students.push(newStudent("P2-01"));
+  db.activeId = db.students[0].id;
+  saveDB();
+  renderProfiles();
+  renderPage();
+  notify("已刪除該學生的本機記錄。");
+});
+
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && speechActive) stopSpeech();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && speechActive) stopSpeech("頁面已切換到背景，播放已暫停。");
+});
+window.addEventListener("pagehide", () => stopSpeech(null));
+
+/* 初始化 */
+$("rate").value = db.settings.rate;
+$("autoWrong").checked = db.settings.autoWrong;
+$("readPunct").checked = db.settings.readPunct;
+
+renderProfiles();
+populateVoices();
+renderPage();
+
+if (HAS_SPEECH) {
+  synth.onvoiceschanged = populateVoices;
+  setTimeout(populateVoices, 350);
+  setTimeout(populateVoices, 1000);
+} else {
+  setStatus("此瀏覽器不支援語音朗讀，但仍可使用文字輸入、核對及老師記錄功能。");
+}
+
+if (startupWarning) {
+  $("storageWarning").textContent = startupWarning;
+  $("storageWarning").hidden = false;
+  $("saveStatus").textContent = "請先檢查本機儲存狀態，並定期匯出 JSON 備份。";
+} else {
+  saveDB();
+}
+</script>
+</body>
+</html>
