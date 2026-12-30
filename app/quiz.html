@@ -15,6 +15,7 @@
   <title>MSP2 · 互動測驗 Quiz</title>
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/components.css">
+  <script src="../js/theme-settings.js"></script>
 </head>
 <body>
   <header id="topbar"></header>
@@ -36,6 +37,7 @@
         const { subject, lesson, data } = await MSP2_ROUTER.loadLesson();
         const title = data.title || lesson;
         const lang = data.lang || (subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK');
+        MSP2_THEME.setVoiceContext({ getLang: () => lang });
         const questions = data.questions || data.items || [];
         MSP2_ROUTER.renderTopBar(topbar, { title: `🎯 ${title}`, subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · 互動測驗` });
 
@@ -84,7 +86,7 @@
                   <button type="button" class="btn-sm btn-know ${tracked?.status === 'mastered' ? 'active' : ''}" id="knowBtn">👍 識得</button>
                   <button type="button" class="btn-sm btn-review ${tracked?.status === 'unfamiliar' ? 'active' : ''}" id="revBtn">🚩 不懂/需重溫</button>
                 </div>
-                <button type="button" class="btn-primary" id="nextQBtn" hidden>下一題 ➡</button>
+                <button type="button" class="btn-nav" id="nextQBtn" hidden>下一題 <span class="nav-icon">→</span></button>
               </div>
             </div>
           `;

@@ -115,8 +115,8 @@
       const next = idx < MAIN_TABS.length - 1 ? MAIN_TABS[idx + 1] : null;
       return `
         <div class="step-nav-bar">
-          <div>${prev ? `<button type="button" class="btn-sm" data-step-tab="${prev.id}">⬅️ 上一部分：${esc(prev.label)}</button>` : '<span style="font-size:0.86rem; color:var(--muted);">📍 已在第一部分</span>'}</div>
-          <div>${next ? `<button type="button" class="btn-sm btn-primary" data-step-tab="${next.id}">前往${esc(next.label)} ➡️</button>` : '<span style="font-size:0.86rem; color:var(--muted);">✅ 最後一部分</span>'}</div>
+          <div>${prev ? `<button type="button" class="btn-sm btn-nav" data-step-tab="${prev.id}"><span class="nav-icon">←</span> 上一部分：${esc(prev.label)}</button>` : '<span style="font-size:0.86rem; color:var(--muted);">📍 已在第一部分</span>'}</div>
+          <div>${next ? `<button type="button" class="btn-sm btn-nav" data-step-tab="${next.id}">前往 ${esc(next.label)} <span class="nav-icon">→</span></button>` : '<span style="font-size:0.86rem; color:var(--muted);">✅ 最後一部分</span>'}</div>
         </div>
       `;
     }
@@ -127,9 +127,8 @@
       const langLabel = currentLang === 'zh-HK' ? '粵語' : '普通話';
       const rateLabel = `${Number(MSP2_TTS.getRate()).toFixed(1)}x`;
       const extraSlotHtml = `
-        <div class="quick-voice-badge" title="即時切換語言或進入聲音設定">
+        <div class="quick-voice-badge" title="即時切換粵語 / 普通話">
           <button type="button" class="quick-voice-btn" id="quickLangToggleBtn">🔊 ${langLabel} ${rateLabel}</button>
-          <button type="button" class="quick-voice-btn" id="quickVoiceTabBtn" aria-label="聲音設定">⚙️</button>
         </div>
         <span class="quick-mastery-badge" id="quickMasteryBadge" title="本課已掌握進度">✅ ${stats.mastered}/${stats.total}</span>
       `;
@@ -140,7 +139,6 @@
         extraSlotHtml
       });
       const langBtn = document.getElementById('quickLangToggleBtn');
-      const voiceBtn = document.getElementById('quickVoiceTabBtn');
       if (langBtn) {
         langBtn.addEventListener('click', () => {
           currentLang = currentLang === 'zh-HK' ? 'zh-CN' : 'zh-HK';
@@ -149,9 +147,6 @@
           renderShell();
           window.scrollTo(0, savedY);
         });
-      }
-      if (voiceBtn) {
-        voiceBtn.addEventListener('click', () => switchMainTab('voice'));
       }
     }
 
@@ -204,7 +199,7 @@
               <button type="button" class="msp2-subtab-btn ${vocabMode === 'focus' ? 'active' : ''}" data-vmode="focus">🗂️ 逐詞專注模式</button>
               <button type="button" class="msp2-subtab-btn ${vocabMode === 'list' ? 'active' : ''}" data-vmode="list">📋 全部列表模式</button>
             </div>
-            <button type="button" class="btn-sm ${vocabShuffled ? 'btn-warn' : ''}" id="shuffleVocabBtn" style="flex:0 0 auto; white-space:nowrap;">🔀 ${vocabShuffled ? '隨機中' : '隨機抽默'}</button>
+            <button type="button" class="btn-sm ${vocabShuffled ? 'btn-primary' : ''}" id="shuffleVocabBtn" style="flex:0 0 auto; white-space:nowrap;">🔀 ${vocabShuffled ? '隨機中' : '隨機抽默'}</button>
           </div>
           <div class="filter-scroll-row">
             <button type="button" class="btn-sm ${vocabFilter === 'all' ? 'btn-primary' : ''}" data-vfilter="all">全部 (${vocabList.length})</button>
@@ -288,8 +283,8 @@
           </div>
 
           <div class="focus-thumb-nav">
-            <button type="button" class="btn-sm focus-thumb-btn" id="focusPrevBtn" ${vocabFocusIdx === 0 ? 'disabled' : ''}>⏮ 上一詞</button>
-            <button type="button" class="btn-sm btn-primary focus-thumb-btn" id="focusNextBtn" ${vocabFocusIdx >= filtered.length - 1 ? 'disabled' : ''}>⏭ 下一詞</button>
+            <button type="button" class="btn-sm btn-nav focus-thumb-btn" id="focusPrevBtn" ${vocabFocusIdx === 0 ? 'disabled' : ''}><span class="nav-icon">←</span> 上一詞</button>
+            <button type="button" class="btn-sm btn-nav focus-thumb-btn" id="focusNextBtn" ${vocabFocusIdx >= filtered.length - 1 ? 'disabled' : ''}>下一詞 <span class="nav-icon">→</span></button>
           </div>
 
           <div id="focusCountdownBanner" class="feedback-banner warn" hidden></div>
@@ -301,11 +296,11 @@
           <div id="focusCheckFb" class="feedback-banner" hidden></div>
 
           <div class="row" style="justify-content:space-between; border-top:1px solid var(--line); padding-top:12px;">
-            <div class="mastery-actions">
+            <div class="mastery-actions focus-mastery">
               <button type="button" class="btn-sm btn-know ${tracked?.status === 'mastered' ? 'active' : ''}" id="focusKnowBtn">👍 識得</button>
               <button type="button" class="btn-sm btn-review ${tracked?.status === 'unfamiliar' ? 'active' : ''}" id="focusRevBtn">🚩 不懂</button>
               <button type="button" class="btn-sm" id="focusNoteBtn">📝 備註</button>
-              <button type="button" class="btn-sm" id="focusSpeakAltBtn">${currentLang === 'zh-HK' ? '🗣️ 普通話' : '🗣️ 粵語'}</button>
+              <button type="button" class="btn-sm btn-soft" id="focusSpeakAltBtn">${currentLang === 'zh-HK' ? '🗣️ 普通話' : '🗣️ 粵語'}</button>
             </div>
             <span class="kbd-hint-bar">⌨️ ←/→ 切換 · Space 朗讀 · H 提示 · M 遮蓋</span>
           </div>
@@ -482,7 +477,7 @@
       stage.innerHTML = `
         <div class="card-panel row" style="justify-content:space-between;">
           <div class="row">
-            <button type="button" class="btn-sm btn-primary" id="startDictation3sBtn">⏱️ 順序 3秒倒數默寫</button>
+            <button type="button" class="btn-sm btn-warn" id="startDictation3sBtn">⏱️ 順序 3秒倒數默寫</button>
             <button type="button" class="btn-sm" id="readAlongVocabBtn">🎤 詞語跟讀模式</button>
             <button type="button" class="btn-sm btn-danger" id="stopVocabSeqBtn">⏹ 停止</button>
           </div>
@@ -606,15 +601,15 @@
             </div>
             <div class="para-action-grid">
               <button type="button" class="btn-primary para-action-btn" id="playReadAlongParaBtn">📖 跟讀模式 (逐小節)</button>
-              <button type="button" class="btn-success para-action-btn" id="playDictateParaBtn">✍️ 分小節默書 (3秒)</button>
-              <button type="button" class="para-action-btn" id="playWholeParaBtn">🔁 朗讀整段</button>
+              <button type="button" class="btn-warn para-action-btn" id="playDictateParaBtn">✍️ 分小節默書 (3秒)</button>
+              <button type="button" class="btn-soft para-action-btn" id="playWholeParaBtn">🔁 朗讀整段</button>
               <button type="button" class="btn-danger para-action-btn" id="stopParaBtn">⏹ 停止</button>
             </div>
             <div class="para-nav-wrap">
               <div class="para-chunk-nav">
-                <button type="button" class="btn-sm" id="prevChunkBtn">⏮ 上一小節</button>
+                <button type="button" class="btn-sm btn-nav" id="prevChunkBtn"><span class="nav-icon">←</span> 上一小節</button>
                 <button type="button" class="btn-sm btn-primary" id="replayChunkBtn">🔊 重聽本小節</button>
-                <button type="button" class="btn-sm" id="nextChunkBtn">⏭ 下一小節</button>
+                <button type="button" class="btn-sm btn-nav" id="nextChunkBtn">下一小節 <span class="nav-icon">→</span></button>
               </div>
               <div class="para-mastery-nav">
                 <button type="button" class="btn-sm btn-know" id="markChunkKnowBtn">👍 本節識默</button>
@@ -777,13 +772,13 @@
         `;
         document.getElementById('speakBeiIntroBtn').addEventListener('click', () => MSP2_TTS.speak(know.audioText || know.summary, { lang: currentLang }));
       } else if (activeRadicalSub === 'c1') {
-        subBody.innerHTML = `<h3>🎯 ${esc(c1.title || '互動練習一')}</h3><p style="color:var(--muted); font-size:0.92rem;">${esc(c1.instruction || '')}</p><div class="vocab-grid" id="c1Grid"></div><div class="row"><button type="button" class="btn-primary" id="checkC1Btn">✅ 核對練習一</button><span id="c1Score" class="pill" hidden></span></div>`;
+        subBody.innerHTML = `<h3>🎯 ${esc(c1.title || '互動練習一')}</h3><p style="color:var(--muted); font-size:0.92rem;">${esc(c1.instruction || '')}</p><div class="vocab-grid" id="c1Grid"></div><div class="row"><button type="button" class="btn-success" id="checkC1Btn">✅ 核對練習一</button><span id="c1Score" class="pill" hidden></span></div>`;
         mountRadicalC1(c1);
       } else if (activeRadicalSub === 'c2') {
         subBody.innerHTML = `<h3>🔍 ${esc(c2.title || '互動練習二')}</h3><p style="color:var(--muted); font-size:0.92rem;">${esc(c2.instruction || '')}</p><div class="vocab-grid" id="c2Grid"></div>`;
         mountRadicalC2(c2);
       } else {
-        subBody.innerHTML = `<h3>✍️ ${esc(c3.title || '互動練習三')}</h3><p style="color:var(--muted); font-size:0.92rem;">${esc(c3.instruction || '')}</p><div class="row"><strong>詞語庫：</strong>${(c3.wordBank || []).map(w => `<span class="pill info">${esc(w)}</span>`).join('')}</div><div class="stack" id="c3List"></div><div class="row"><button type="button" class="btn-primary" id="checkC3Btn">✅ 核對練習三</button><span id="c3Score" class="pill" hidden></span></div>`;
+        subBody.innerHTML = `<h3>✍️ ${esc(c3.title || '互動練習三')}</h3><p style="color:var(--muted); font-size:0.92rem;">${esc(c3.instruction || '')}</p><div class="row"><strong>詞語庫：</strong>${(c3.wordBank || []).map(w => `<span class="pill info">${esc(w)}</span>`).join('')}</div><div class="stack" id="c3List"></div><div class="row"><button type="button" class="btn-success" id="checkC3Btn">✅ 核對練習三</button><span id="c3Score" class="pill" hidden></span></div>`;
         mountRadicalC3(c3);
       }
     }
@@ -887,7 +882,7 @@
           <div class="row" style="justify-content:space-between;">
             <h3>🚩 李以諄 (Lewis) 本課需重溫清單</h3>
             <div class="row">
-              ${vocabUnfamiliarCount > 0 ? `<button type="button" class="btn-sm btn-warn" id="quickReviewUnfamiliarBtn">🚩 一鍵重溫不懂詞語 (${vocabUnfamiliarCount})</button>` : ''}
+              ${vocabUnfamiliarCount > 0 ? `<button type="button" class="btn-sm btn-review active" id="quickReviewUnfamiliarBtn">🚩 一鍵重溫不懂詞語 (${vocabUnfamiliarCount})</button>` : ''}
               <a class="btn btn-primary btn-sm" href="review-hub.html">🔍 前往跨科重溫中心</a>
             </div>
           </div>
@@ -954,6 +949,7 @@
       }
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('.msp2-modal-backdrop')) return;
 
       if (activeTab === 'paragraphs') {
         if (e.key === 'ArrowLeft') {
@@ -992,6 +988,12 @@
       }
     };
     document.addEventListener('keydown', onKeyDown);
+
+    global.MSP2_THEME?.setVoiceContext({
+      getLang: () => currentLang,
+      setLang: (lang) => { currentLang = lang; stopAllAudio(); renderShell(); },
+      onRateChange: renderCompactTopbar
+    });
 
     renderShell();
   }

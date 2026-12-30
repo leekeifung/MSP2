@@ -15,6 +15,7 @@
   <title>MSP2 · 互動字詞圖卡 Flashcards</title>
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/components.css">
+  <script src="../js/theme-settings.js"></script>
 </head>
 <body>
   <header id="topbar"></header>
@@ -41,6 +42,7 @@
         const cards = data.cards || data.items || [];
         MSP2_ROUTER.renderTopBar(topbar, { title: `🃏 ${title}`, subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · 圖卡認讀` });
 
+        MSP2_THEME.setVoiceContext({ getLang: () => lang });
         MSP2_TTS.renderControlBar(ttsBar, {
           lang,
           items: cards.map(c => ({ text: c.audioText || c.front || c.word || c.prompt || '', lang: c.lang || lang }))
@@ -76,9 +78,9 @@
             </div>
             <div class="card-panel row" style="justify-content:space-between;">
               <div class="row">
-                <button type="button" id="prevBtn" ${idx === 0 ? 'disabled' : ''}>⬅ 上一張</button>
+                <button type="button" class="btn-nav" id="prevBtn" ${idx === 0 ? 'disabled' : ''}><span class="nav-icon">←</span> 上一張</button>
                 <button type="button" class="btn-primary" id="speakBtn">🔊 朗讀</button>
-                <button type="button" id="nextBtn" ${idx === cards.length - 1 ? 'disabled' : ''}>下一張 ➡</button>
+                <button type="button" class="btn-nav" id="nextBtn" ${idx === cards.length - 1 ? 'disabled' : ''}>下一張 <span class="nav-icon">→</span></button>
               </div>
               <div class="mastery-actions">
                 <button type="button" class="btn-sm btn-know ${tracked?.status === 'mastered' ? 'active' : ''}" id="knowBtn">👍 識得</button>

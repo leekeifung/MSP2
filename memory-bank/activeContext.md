@@ -1,6 +1,12 @@
 # MSP2 Active Context
 
 ## Current Focus
+- **UI/UX round (31 Dec 2026, uncommitted, awaiting user review)**:
+  - `js/theme-settings.js`: appearance prefs in `localStorage.msp2_ui_prefs` (6 presets + custom colour, font size -3..+3, Chinese/English fonts). Load it in `<head>` on every new page; `[data-open-settings]` opens the modal; pages call `MSP2_THEME.setVoiceContext()` for the voice tab.
+  - Colours: use `--accent*` for theme colour. Fixed: `.btn-success`/`.btn-know` emerald, `.btn-warn` amber (countdown dictation), `.btn-review` rose. Navigation uses `.btn-nav`, secondary audio `.btn-soft`.
+  - `js/portal.js`: hub cards collapsed, 4 lessons shown per subject (keep lists newest first), badges from `<li data-date data-label data-new data-level>`. 🆕 = dated within the last 7 days or later. `小一` labels were inferred from pre-Sept-2026 add dates.
+  - `sw.js` is `msp2-pwa-v2` and revalidates with `cache: 'no-cache'`.
+  - Needs a real iPhone/iPad Safari check (floating bottom bar, fonts).
 - **Reusable recitation module (`app/recitation.html`, `js/recitation.js`)**: first lesson `data/christian/recite-2027-01.json` (verses 2–6, mid-Jan 2027; catalog date `2027-01-15` is assumed). Needs a real iPad/iPhone Safari check.
   - Verse status: `<subject>:<lesson>:<key>`. Optional reference star: `<key>:ref` (created only when earned, never `unfamiliar`).
   - Automated browser tests must block Supabase/Firebase: the built-in default config writes to the real `lewis-lee-p2` cloud profile.

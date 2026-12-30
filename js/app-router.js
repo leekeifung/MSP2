@@ -57,6 +57,7 @@
     const extraActionsHtml = `
       ${cfg.extraSlotHtml || ''}
       ${compact ? '' : `<a class="msp2-back-link" href="${reviewHref}">⭐ 重溫中心</a>`}
+      ${global.MSP2_THEME ? '<button type="button" class="msp2-settings-btn" data-open-settings aria-label="外觀、字體及語音設定">⚙️</button>' : ''}
     `.trim();
 
     container.className = `msp2-topbar${compact ? ' msp2-topbar-compact' : ''}`;

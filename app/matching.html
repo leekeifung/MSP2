@@ -15,6 +15,7 @@
   <title>MSP2 · 互動配對練習 Matching</title>
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/components.css">
+  <script src="../js/theme-settings.js"></script>
 </head>
 <body>
   <header id="topbar"></header>
@@ -36,6 +37,7 @@
         const { subject, lesson, data } = await MSP2_ROUTER.loadLesson();
         const title = data.title || lesson;
         const lang = data.lang || (subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK');
+        MSP2_THEME.setVoiceContext({ getLang: () => lang });
         const pairs = (data.pairs || data.items || []).map((p, i) => ({
           id: p.id || `P${i + 1}`,
           left: p.left || p.prompt || p.word || p.front || '',

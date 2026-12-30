@@ -3,7 +3,7 @@
  * - Ensures GitHub Pages updates appear immediately when online
  * - Falls back to cache when offline on iPhone/iPad/macOS Home Screen PWA
  */
-const CACHE_NAME = 'msp2-pwa-v1';
+const CACHE_NAME = 'msp2-pwa-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -25,7 +25,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req)
+    // 'no-cache' revalidates with the server so new CSS/JS is not masked by the HTTP cache
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();

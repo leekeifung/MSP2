@@ -55,3 +55,7 @@
 ### Christian Studies (`christian/`)
 - [ ] `Recite1.html` — 金句默書練習
 - [x] `recite-2027-01` (`data/christian/recite-2027-01.json`, `app/recitation.html`, `js/recitation.js`) — 金句背誦 (2027年1月中)，只背不默 + 出處 ⭐ Bonus
+
+## UI/UX (31 Dec 2026)
+- [x] Semantic button colours, theme/font settings, collapsed portal with date-based new badges, short subject lists (tested in Chrome and WebKit; not yet committed)
+- [ ] Verify on real iPhone/iPad Safari

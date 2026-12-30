@@ -1,22 +1,37 @@
 /* MSP2 Shared Base Stylesheet — iPad-First, High-Contrast, Kid-Friendly */
-@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
-
 :root {
   --bg: #f4f6fb;
   --paper: #ffffff;
   --ink: #172a45;
   --muted: #5a6a85;
   --line: #dce4f0;
-  --primary: #4a6cf7;
-  --primary-dark: #3554d1;
-  --primary-soft: #eef2ff;
+  /* Theme accent (default: indigo 海藍晴空). Overridden by presets below or js/theme-settings.js */
+  --accent: #3f5fe0;
+  --accent-strong: #2f48b8;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+  --accent-wash: #f8faff;
+  --accent-ring: rgba(63, 95, 224, 0.28);
+  --topbar-bg: linear-gradient(135deg, #3554d1 0%, #6c3ecf 100%);
+  --primary: var(--accent);
+  --primary-dark: var(--accent-strong);
+  --primary-soft: var(--accent-soft);
+  --surface: #ffffff;
+  --border-strong: #8494ab;
+  --text-primary: var(--ink);
+  /* Fixed semantic colours: never overridden by a theme */
+  --ok-solid: #047857;
+  --ok-solid-hover: #065f46;
+  --timer-solid: #f59e0b;
+  --timer-ink: #422006;
+  --weak-solid: #be123c;
   --purple: #6c3ecf;
   --green: #15803d;
   --green-soft: #dcfce7;
   --amber: #b45309;
   --amber-soft: #fef3c7;
-  --red: #b91c1c;
-  --red-soft: #fee2e2;
+  --red: #be123c;
+  --red-soft: #ffe4e6;
   --blue: #1d4ed8;
   --blue-soft: #dbeafe;
   --teal: #0f766e;
@@ -25,14 +40,40 @@
   --radius-sm: 12px;
   --shadow: 0 6px 24px rgba(23, 42, 69, 0.08);
   --shadow-lg: 0 14px 36px rgba(23, 42, 69, 0.14);
-  --font: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  --font-display: 'Fredoka One', 'Noto Sans TC', sans-serif;
+  /* Appearance prefs (set by js/theme-settings.js) */
+  --font-scale: 1;
+  --topbar-scale: min(var(--font-scale), 1.1);
+  --font-en: 'Helvetica Neue', 'Segoe UI', Roboto;
+  --font-zh: 'PingFang TC', 'PingFang HK', 'Microsoft JhengHei';
+  --font: var(--font-en), var(--font-zh), sans-serif;
+  --font-display: var(--font);
   --tap-min: 44px;
+}
+
+html[data-theme="sage"] {
+  --accent: #4f7565; --accent-strong: #3a5a4c; --accent-soft: #edf5f0; --accent-border: #c3dbcf; --accent-wash: #f8fbf9;
+  --accent-ring: rgba(79, 117, 101, 0.3); --topbar-bg: linear-gradient(135deg, #3a5a4c 0%, #4a7a70 100%);
+}
+html[data-theme="apricot"] {
+  --accent: #ae5530; --accent-strong: #8a4023; --accent-soft: #fdf0e9; --accent-border: #f3cdb9; --accent-wash: #fffaf7;
+  --accent-ring: rgba(174, 85, 48, 0.28); --topbar-bg: linear-gradient(135deg, #8a4023 0%, #b05a45 100%);
+}
+html[data-theme="lavender"] {
+  --accent: #7456b8; --accent-strong: #594093; --accent-soft: #f3effc; --accent-border: #d8cdf2; --accent-wash: #fbfaff;
+  --accent-ring: rgba(116, 86, 184, 0.28); --topbar-bg: linear-gradient(135deg, #594093 0%, #8a5aad 100%);
+}
+html[data-theme="rose"] {
+  --accent: #b23a78; --accent-strong: #8e2b5e; --accent-soft: #fcedf5; --accent-border: #f4c6dd; --accent-wash: #fffafc;
+  --accent-ring: rgba(178, 58, 120, 0.28); --topbar-bg: linear-gradient(135deg, #8e2b5e 0%, #a84a92 100%);
+}
+html[data-theme="slate"] {
+  --accent: #54708c; --accent-strong: #3f566d; --accent-soft: #eef2f6; --accent-border: #cbd7e3; --accent-wash: #f9fbfc;
+  --accent-ring: rgba(84, 112, 140, 0.3); --topbar-bg: linear-gradient(135deg, #3f566d 0%, #5d6a8a 100%);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-size: calc(100% * var(--font-scale)); }
 
 body {
   font-family: var(--font);
@@ -73,17 +114,23 @@ a { color: var(--primary-dark); }
 
 .btn:hover:not(:disabled), button:hover:not(:disabled) {
   background: var(--primary-soft);
-  border-color: #b7c6f8;
+  border-color: var(--accent-border);
 }
 .btn:active:not(:disabled), button:active:not(:disabled) { transform: scale(0.97); }
 button:disabled, .btn.disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn-primary, button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .btn-primary:hover:not(:disabled), button.primary:hover:not(:disabled) { background: var(--primary-dark); border-color: var(--primary-dark); }
-.btn-success, button.success { background: #16a34a; border-color: #16a34a; color: #fff; }
-.btn-success:hover:not(:disabled), button.success:hover:not(:disabled) { background: #15803d; border-color: #15803d; }
-.btn-warn, button.warn { background: #f59e0b; border-color: #f59e0b; color: #fff; }
-.btn-warn:hover:not(:disabled), button.warn:hover:not(:disabled) { background: #d97706; border-color: #d97706; }
+.btn-success, button.success { background: var(--ok-solid); border-color: var(--ok-solid); color: #fff; }
+.btn-success:hover:not(:disabled), button.success:hover:not(:disabled) { background: var(--ok-solid-hover); border-color: var(--ok-solid-hover); }
+.btn-warn, button.warn { background: var(--timer-solid); border-color: #d97706; color: var(--timer-ink); }
+.btn-warn:hover:not(:disabled), button.warn:hover:not(:disabled) { background: #fbbf24; border-color: #b45309; }
+/* Navigation: neutral, high-contrast, clearly distinct from audio */
+.btn-nav, .btn-nav:hover:not(:disabled) { background: var(--surface); border: 1.5px solid var(--border-strong); color: var(--text-primary); }
+.btn-nav:hover:not(:disabled) { border-color: var(--accent); }
+.nav-icon { color: var(--accent); font-weight: 900; }
+/* Secondary audio */
+.btn-soft, .btn-soft:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-strong); }
 .btn-danger, button.danger { background: #fff; border-color: #fecaca; color: var(--red); }
 .btn-danger:hover:not(:disabled), button.danger:hover:not(:disabled) { background: var(--red-soft); }
 .btn-ghost { background: transparent; border-color: transparent; }
@@ -96,10 +143,10 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
   border: 1.5px solid #c5d1e3;
   border-radius: var(--radius-sm);
   background: #fff;
-  font-size: 16px;
+  font-size: max(16px, 1rem);
 }
 input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
-  outline: 3px solid rgba(74, 108, 247, 0.28);
+  outline: 3px solid var(--accent-ring);
   outline-offset: 2px;
   border-color: var(--primary);
 }

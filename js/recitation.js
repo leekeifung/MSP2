@@ -309,11 +309,11 @@
           <div class="feedback-banner rv-hint" id="rvHint" hidden></div>
           <div class="rv-grid-2">
             <button type="button" class="btn-primary" id="rvSpeakBtn">🔊 朗讀${esc(textLabel)}</button>
-            <button type="button" class="btn-warn" id="rvSlowBtn">🐢 慢速分句跟讀</button>
+            <button type="button" class="btn-soft" id="rvSlowBtn">🐢 慢速分句跟讀</button>
           </div>
           <div class="rv-grid-2">
-            <button type="button" id="rvPrevBtn">⏮ 上一${esc(unit)}</button>
-            <button type="button" id="rvNextBtn">⏭ 下一${esc(unit)}</button>
+            <button type="button" class="btn-nav" id="rvPrevBtn"><span class="nav-icon">←</span> 上一${esc(unit)}</button>
+            <button type="button" class="btn-nav" id="rvNextBtn">下一${esc(unit)} <span class="nav-icon">→</span></button>
           </div>
           <div class="rv-mastery">
             <button type="button" class="btn-review" id="rvWeakBtn">😅 未熟 (標記再背)</button>
@@ -532,8 +532,8 @@
             <button type="button" id="rvPzReset">🔄 重新排</button>
           </div>
           <div class="rv-grid-2">
-            <button type="button" id="rvPzPrev">⏮ 上一${esc(unit)}</button>
-            <button type="button" id="rvPzNext">⏭ 下一${esc(unit)}</button>
+            <button type="button" class="btn-nav" id="rvPzPrev"><span class="nav-icon">←</span> 上一${esc(unit)}</button>
+            <button type="button" class="btn-nav" id="rvPzNext">下一${esc(unit)} <span class="nav-icon">→</span></button>
           </div>
         </article>
       `;
@@ -611,8 +611,8 @@
           <div class="stack" style="gap:8px;" id="rvOptions"></div>
           <div class="feedback-banner" id="rvQzFb" aria-live="polite" hidden></div>
           <div class="rv-grid-2">
-            <button type="button" id="rvQzPrev">⏮ 上一${esc(unit)}</button>
-            <button type="button" id="rvQzNext">⏭ 下一${esc(unit)}</button>
+            <button type="button" class="btn-nav" id="rvQzPrev"><span class="nav-icon">←</span> 上一${esc(unit)}</button>
+            <button type="button" class="btn-nav" id="rvQzNext">下一${esc(unit)} <span class="nav-icon">→</span></button>
           </div>
         </article>
       `;
@@ -722,6 +722,16 @@
 
     /* ---------- Boot ---------- */
     document.title = `MSP2 · ${title}`;
+    global.MSP2_THEME?.setVoiceContext({
+      getLang: () => currentLang,
+      setLang: (lang) => {
+        stopAudio();
+        currentLang = lang;
+        try { localStorage.setItem(langKey, currentLang); } catch (_) {}
+        renderTopbar();
+      },
+      onRateChange: renderTopbar
+    });
     renderTopbar();
     shell.innerHTML = `
       <nav class="msp2-tabs" role="tablist" aria-label="背誦分頁">
