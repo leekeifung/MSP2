@@ -1,0 +1,53 @@
+# MSP2 Migration Progress
+
+## Core Architecture
+- [ ] `css/main.css` & `css/components.css`
+- [ ] `js/cloud-sync.js`
+- [ ] `js/tts-engine.js`
+- [ ] `js/learning-tracker.js`
+- [ ] `js/app-router.js`
+- [ ] `app/dictation.html`
+- [ ] `app/flashcards.html`
+- [ ] `app/matching.html`
+- [ ] `app/quiz.html`
+- [ ] `app/review-hub.html`
+- [ ] `index.html` revamp (Portal + Lewis Lee's Cross-Subject Cloud Review Dashboard)
+
+## Subject Migration Inventory
+
+### Chinese (`chinese/` -> `data/chinese/`)
+- [ ] `Dictation4.html` — 小二 第四次 中文默書 第九課、《小獎杯》
+- [ ] `Dictation3.html` — 小二 第三次 中文默書 《講故事》．《自私的白馬》
+- [ ] `Dictation2.html` — 小二 第二次 中文默書
+- [ ] `L1L2-Dictation1.html` — 小二 第一次 中文默書
+- [ ] `FinalExamVocab.html` — 小一中文科選詞填充
+- [ ] `L15.html` — 第十五課 自主小能手 / 第五課 自己會
+- [ ] `L14.html` / `L14-v2.html` — 第十四課 開玩具店
+- [ ] `L13-小火車-V4.html` — 第十三課 小火車
+
+### English (`english/` -> `data/english/`)
+- [ ] `dictation4.html` — Dictation (4) · 10th December, 2026
+- [ ] `dictation3.html` — Dictation 3 · Jamie's picnic + Weekend activities
+- [ ] `dictation2.html` — Dictation 2 · Places in Our Community
+- [ ] `dictation1.html` — Dictation 1
+- [ ] `Dictation6-dictation-random.html` — Dictation 6 · Farm and +ing
+- [ ] `Dictation5-dictation-random.html` — Dictation 5 · Toys for share
+- [ ] `Dictation4-dictation-random.html` / `Dictation4-dictation.html` / `Dictation4-PartB.html` — Dictation 4 · Fruit
+- [ ] `FinalExamP1-V2.html` / `FinalExamP1-V1.html` — P1 Final Exam
+
+### Putonghua (`putonghua/` -> `data/putonghua/`)
+- [ ] `putonghua-ch11.html` — Chapter 11 (z/c/s · zi/ci/si)
+- [ ] `PictureCards-v2.html` / `PictureCards.html` — 圖卡認讀
+
+### Maths (`maths/` -> `data/math/`)
+- [ ] `count10.html` — 合十速算挑戰
+
+### Humanities (`humanities/` -> `data/humanities/`)
+- [ ] `ExamTerm1.html` — 二年級重點溫習字詞
+- [ ] `relationship-v2.html` / `relationship-v1.html` — 親戚稱謂配對練習
+
+### Science (`data/science/`)
+- [ ] No legacy files yet (Coming soon)
+
+### Christian Studies (`christian/`)
+- [ ] `Recite1.html` — 金句默書練習
