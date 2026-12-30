@@ -6,6 +6,133 @@
   <title>MSP2 · 互動默書與聽寫練習</title>
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/components.css">
+  <style>
+    .msp2-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      background: var(--paper); padding: 10px 12px;
+      border-radius: var(--radius); border: 1.5px solid var(--line); box-shadow: var(--shadow);
+    }
+    .msp2-tab-btn {
+      flex: 1 1 auto; min-height: 46px; padding: 10px 14px;
+      border-radius: 12px; border: 1.5px solid var(--line); background: #f8fafc;
+      font-weight: 800; font-size: 0.94rem; color: var(--ink);
+    }
+    .msp2-tab-btn.active {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+      box-shadow: 0 4px 12px rgba(74, 108, 247, 0.25);
+    }
+    .msp2-tab-panel[hidden] { display: none !important; }
+    .msp2-subtabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 8px 10px; border-radius: 14px;
+      background: #f1f5f9; border: 1px solid var(--line);
+    }
+    .msp2-subtab-btn {
+      flex: 1 1 auto; min-height: 42px; padding: 8px 12px;
+      border-radius: 10px; border: 1.5px solid transparent; background: transparent;
+      font-weight: 800; font-size: 0.9rem; color: var(--muted);
+    }
+    .msp2-subtab-btn.active {
+      background: #fff; border-color: var(--primary); color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(23, 42, 69, 0.08);
+    }
+    .quick-voice-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 0.85rem; font-weight: 800;
+    }
+    .quick-voice-btn {
+      min-height: 30px; min-width: 30px; padding: 2px 8px;
+      border-radius: 999px; border: none; background: rgba(255,255,255,0.22);
+      color: #fff; font-weight: 800; font-size: 0.84rem;
+    }
+    .quick-voice-btn:hover { background: rgba(255,255,255,0.35); }
+    .focus-word-card {
+      background: var(--paper); border: 2px solid #c7d7fe; border-radius: 22px;
+      padding: 24px 20px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: var(--shadow-lg); max-width: 680px; margin: 0 auto; width: 100%;
+    }
+    .focus-word-display {
+      font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 900; color: var(--ink);
+      letter-spacing: 0.08em; text-align: center; padding: 14px 10px;
+      background: #f8faff; border-radius: 16px; border: 1.5px dashed #c7d7fe;
+    }
+    .word-pill-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      padding: 10px; background: #f8fafc; border-radius: 14px; border: 1px solid var(--line);
+    }
+    .word-pill-btn {
+      min-width: 38px; min-height: 38px; padding: 4px 8px;
+      border-radius: 10px; border: 1.5px solid var(--line); background: #fff;
+      font-weight: 800; font-size: 0.86rem; color: var(--ink);
+    }
+    .word-pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .word-pill-btn.mastered { border-color: #4ade80; background: #f0fdf4; color: #15803d; }
+    .word-pill-btn.unfamiliar { border-color: #fb7185; background: #fff1f2; color: #be123c; }
+    .word-pill-btn.active.mastered,
+    .word-pill-btn.active.unfamiliar { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .step-nav-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--paper); padding: 12px 16px; border-radius: var(--radius);
+      border: 1.5px solid var(--line); box-shadow: var(--shadow);
+    }
+    .dict-hero {
+      background: linear-gradient(135deg, #4a3590 0%, #7350b8 100%);
+      color: #fff; border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .dict-hero h1 { font-size: clamp(1.25rem, 3vw, 1.7rem); line-height: 1.3; color: #fff; }
+    .dict-hero-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; }
+    .dict-hero-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); font-weight: 700;
+    }
+    .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 14px; }
+    .vocab-card {
+      background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+    }
+    .vocab-card.speaking {
+      border-color: var(--primary); background: #f5f8ff;
+      box-shadow: 0 0 0 4px rgba(74, 108, 247, 0.14);
+    }
+    .vocab-word-big { font-size: 1.55rem; font-weight: 900; color: var(--ink); letter-spacing: 0.05em; }
+    .chunk-stage {
+      background: #f8faff; border: 2px solid #c7d7fe; border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .chunk-flow { display: flex; flex-wrap: wrap; gap: 8px; line-height: 1.9; font-size: 1.2rem; }
+    .chunk-token {
+      padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--line);
+      background: #fff; cursor: pointer; font-weight: 700; transition: all 0.18s ease;
+    }
+    .chunk-token.active {
+      background: #fef08a; border-color: #eab308; color: #713f12;
+      transform: scale(1.04); box-shadow: 0 4px 12px rgba(234, 179, 8, 0.25);
+    }
+    .chunk-token.done { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .chunk-token.masked { color: transparent; text-shadow: 0 0 10px rgba(23, 42, 69, 0.32); user-select: none; }
+    .shadow-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b; color: #92400e; border-radius: 14px;
+      padding: 12px 16px; font-weight: 800; display: flex;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .bei-char-btn {
+      min-width: 52px; min-height: 52px; font-size: 1.45rem; font-weight: 900;
+      border-radius: 14px; border: 2px solid var(--line); background: #fff;
+    }
+    .bei-char-btn.circled {
+      border-color: #dc2626; background: #fef2f2; color: #b91c1c;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2); border-radius: 999px;
+    }
+    .bei-char-btn.correct-hit { border-color: #16a34a; background: #dcfce7; color: #166534; border-radius: 999px; }
+    .bei-char-btn.wrong-hit { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+    .lang-seg { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--line); }
+    .lang-seg button { border: none; border-radius: 0; min-height: 40px; padding: 6px 12px; font-size: 0.86rem; background: #f8fafc; }
+    .lang-seg button.active { background: var(--primary); color: #fff; }
+  </style>
 </head>
 <body>
   <header id="topbar"></header>
@@ -18,6 +145,7 @@
   <script src="../js/learning-tracker.js"></script>
   <script src="../js/tts-engine.js"></script>
   <script src="../js/app-router.js"></script>
+  <script src="../js/dictation-rich.js"></script>
   <script>
     (async function () {
       const topbar = document.getElementById('topbar');
@@ -29,6 +157,17 @@
         const { subject, lesson, data } = await MSP2_ROUTER.loadLesson();
         const title = data.title || lesson;
         const lang = data.lang || (subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK');
+
+        if (Array.isArray(data.vocab) && Array.isArray(data.paragraphs) && window.MSP2_RICH_DICTATION) {
+          ttsBar.hidden = true;
+          MSP2_ROUTER.renderTopBar(topbar, {
+            title: `✍️ ${data.shortTitle || title}`,
+            subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · ${data.dictationDate || '互動默書'}`
+          });
+          window.MSP2_RICH_DICTATION.mount({ subject, lesson, data, ttsBar, shell });
+          return;
+        }
+
         const items = data.items || data.questions || data.sentences || [];
         MSP2_ROUTER.renderTopBar(topbar, { title: `✍️ ${title}`, subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · 互動默書` });
 

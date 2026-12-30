@@ -16,6 +16,7 @@
 ## Subject Migration Inventory
 
 ### Chinese (`chinese/` -> `data/chinese/`)
+- [x] `dictation5` (`data/chinese/dictation5.json`) — 小二 第五次 中文默書 第十課《愛賬單》・第十一課《驕傲彩虹》 (05/01/2027) + 課文分小節跟讀與默書 + 部件「貝」互動挑戰
 - [ ] `Dictation4.html` — 小二 第四次 中文默書 第九課、《小獎杯》
 - [ ] `Dictation3.html` — 小二 第三次 中文默書 《講故事》．《自私的白馬》
 - [ ] `Dictation2.html` — 小二 第二次 中文默書

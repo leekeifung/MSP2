@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-30",
+  "studentDefault": "lewis-lee-p2",
+  "lessons": [
+    {
+      "id": "dictation5",
+      "subject": "chinese",
+      "title": "小二 第五次 中文默書 — 第十課《愛賬單》・第十一課《驕傲彩虹》",
+      "shortTitle": "小二 第五次 中文默書《愛賬單》・《驕傲彩虹》",
+      "date": "2027-01-05",
+      "badge": "🆕 05/01/2027 默書",
+      "app": "dictation",
+      "dataFile": "data/chinese/dictation5.json",
+      "url": "app/dictation.html?subject=chinese&lesson=dictation5"
+    }
+  ]
+}
