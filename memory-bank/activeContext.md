@@ -6,7 +6,13 @@
     - Replaced duplicate hero + topbar headers with a single compact sticky topbar (`compact` mode in `MSP2_ROUTER.renderTopbar` with `extraSlotHtml` for lesson title, `🗣️ 粵語/普通話 · speed` toggle, mastery badge `✅ X/Y`, and sync pill).
     - Eliminated the scroll-jump bug in `js/dictation-rich.js`: replaced `scrollTopSmooth()` calls with in-place DOM updates (`updateVocabCardInPlace`) for Focus Mode, used `bar.scrollTo({ left })` for horizontal pill centering (`updatePillScroll`) so vertical `window.scrollY` never jumps, and preserved `window.scrollY` on paragraph chunk/mask/mastery actions.
     - Added mobile-first thumb navigation (`⏮ 上一詞` / `⏭ 下一詞`), horizontal touch swipe gestures (`±54px` threshold) on the focus card, and macOS/iPad external keyboard shortcuts (`ArrowLeft`/`ArrowRight`, `Space` to speak, `H` for hint, `M` to mask) across both Vocab Focus Mode and Paragraphs Mode.
-    - Styled `.msp2-tabs`, `.msp2-subtabs`, and `.filter-scroll-row` as single-row horizontally scrollable strips on mobile (`white-space: nowrap`, `-webkit-overflow-scrolling: touch`, hidden scrollbars) with `env(safe-area-inset-top)` support.
+    - Styled `.msp2-tabs`, `.msp2-subtabs`, `.filter-scroll-row`, and `.vocab-num-strip` as single-row horizontally scrollable strips on mobile (`white-space: nowrap`, `-webkit-overflow-scrolling: touch`, hidden scrollbars) with `flex: 0 0 auto; min-width: max-content` so Chinese labels never shrink or overlap on iOS Safari, plus `env(safe-area-inset-top)` support.
+  - **iPhone iOS Safari UI/UX Fixes (`css/main.css`, `css/components.css`, `js/app-router.js`, `js/dictation-rich.js`)**:
+    - Horizontal scroll-row pills (`.msp2-tabs`, `.msp2-subtabs`, `.filter-scroll-row`, `.vocab-num-strip`) enforce `flex: 0 0 auto; min-width: max-content; white-space: nowrap` so Chinese labels never shrink or overlap.
+    - Mode toggle (`🗂️ 逐詞專注`, `📋 全部列表`) and `🔀 隨機抽默` share one compact row.
+    - Top-bar Cloud Sync pill renders a single `.sync-dot` without a duplicate emoji dot.
+    - Compact topbar uses a 2-row responsive layout on mobile (`<= 640px`) so the lesson title is readable and the audio pill (`🔊`) has high contrast.
+    - Dictation Focus Card merges the header (`1/17` + `🙈 遮蓋` + `💡 提示`) onto one row, places `🔊 朗讀` / `⏱️ 3秒倒數默寫` above `⏮ 上一詞` / `⏭ 下一詞`, supports tap-to-speak on the word box, and adds `padding-bottom: calc(110px + env(safe-area-inset-bottom, 24px))` on mobile to clear iPhone Safari's floating bottom bar.
   - **PWA & Redesigned App Icons (`manifest.json`, `sw.js`, `assets/icons/*`, `index.html`, `app/*.html`)**:
     - Created `assets/icons/icon.svg` and rasterized `apple-touch-icon.png` (180×180), `icon-192.png`, `icon-512.png`, and `favicon-32.png`.
     - Added `manifest.json`, network-first `sw.js` service worker, and Apple Web App / PWA meta tags across `index.html` and all `app/*.html` shells, with automatic SW registration in `js/app-router.js`.

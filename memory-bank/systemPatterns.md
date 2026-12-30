@@ -102,12 +102,19 @@ Since the site is hosted on static GitHub Pages (`leekeifung.github.io/MSP2/`):
 ## PWA & Mobile/iPad/macOS UX Patterns (`manifest.json`, `sw.js`, `js/app-router.js`, `js/dictation-rich.js`)
 1. **Single Compact Sticky Topbar (`compact` mode)**:
    - App pages pass `compact: true` and `extraSlotHtml` to `MSP2_ROUTER.renderTopbar()` so navigation, lesson title, quick audio controls, and the Cloud Sync Pill sit in one sticky bar with `env(safe-area-inset-top)` padding—eliminating duplicate hero banners.
-2. **Zero-Jump In-Place Updates**:
+   - On mobile (`<= 640px`), the compact topbar switches to a 2-row responsive layout so the lesson title remains readable and the audio pill (`🔊`) maintains high contrast.
+   - The Cloud Sync pill renders a single `.sync-dot` indicator without a duplicate emoji dot.
+2. **iOS Safari Scroll-Row & Bottom-Bar Clearance Rules**:
+   - All horizontal scroll-row pills (`.msp2-tabs`, `.msp2-subtabs`, `.filter-scroll-row`, `.vocab-num-strip`) enforce `flex: 0 0 auto; min-width: max-content; white-space: nowrap` so Chinese labels never shrink or overlap on iOS Safari.
+   - Mobile dictation containers apply `padding-bottom: calc(110px + env(safe-area-inset-bottom, 24px))` to clear iPhone Safari's floating bottom bar.
+3. **Zero-Jump In-Place Updates**:
    - Interactive study views (such as Dictation Focus Mode) update card DOM nodes in-place (`updateVocabCardInPlace`) rather than re-rendering the entire tab or calling `window.scrollTo`, preventing viewport scroll jumps on iOS/iPadOS Safari.
    - Horizontal number/tab strips auto-center the active pill using container-only `bar.scrollTo({ left, behavior: 'smooth' })` (`updatePillScroll`) rather than `scrollIntoView`, guaranteeing zero vertical window scroll jump on iOS/iPadOS Safari.
-3. **Multi-Modal Navigation**:
+4. **Compact Focus Card Layout & Multi-Modal Navigation**:
+   - Mode toggle (`🗂️ 逐詞專注`, `📋 全部列表`) and `🔀 隨機抽默` share one compact row.
+   - Dictation Focus Card merges the header (`1/17` + `🙈 遮蓋` + `💡 提示`) onto one row, places `🔊 朗讀` / `⏱️ 3秒倒數默寫` above `⏮ 上一詞` / `⏭ 下一詞`, and supports tap-to-speak directly on the word box.
    - Supports mobile thumb buttons (`⏮` / `⏭`), horizontal touch swipe gestures on focus cards, and desktop/iPad keyboard shortcuts (`ArrowLeft`/`ArrowRight`, `Space`, `H`, `M`).
-4. **Network-First PWA Shell**:
+5. **Network-First PWA Shell**:
    - `manifest.json` + `assets/icons/*` + `sw.js` (network-first with cache fallback for static assets, bypassing external APIs) enable iOS/iPadOS "Add to Home Screen" standalone launch.
 
 ## Step 5: Dual-Engine TTS & Natural Voice Optimization (`js/tts-engine.js`)
