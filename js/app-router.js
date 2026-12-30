@@ -52,21 +52,22 @@
     const hubHref = getRootPrefix() + 'index.html';
     const reviewHref = getRootPrefix() + 'app/review-hub.html';
     const title = cfg.title || 'MSP2 學習練習';
-    const sub = cfg.subtitle || '李以諄 (Lewis Lee) · Primary 2';
+    const sub = cfg.subtitle || '';
+    const compact = Boolean(cfg.compact);
 
-    container.className = 'msp2-topbar';
+    container.className = `msp2-topbar${compact ? ' msp2-topbar-compact' : ''}`;
     container.innerHTML = `
       <div class="msp2-topbar-inner">
         <div class="msp2-breadcrumb">
-          <a class="msp2-back-link" href="${hubHref}">🏠 返回主頁 Hub</a>
-          <span class="msp2-crumb-sep">/</span>
-          <div>
+          <a class="msp2-back-link" href="${hubHref}" title="返回主頁">${compact ? '🏠 主頁' : '🏠 返回主頁 Hub'}</a>
+          <div class="msp2-title-wrap">
             <div class="msp2-lesson-title">${title}</div>
-            <div class="msp2-lesson-sub">${sub}</div>
+            ${sub ? `<div class="msp2-lesson-sub">${sub}</div>` : ''}
           </div>
         </div>
         <div class="msp2-topbar-actions">
-          <a class="msp2-back-link" href="${reviewHref}">⭐ 重溫中心</a>
+          ${cfg.extraSlotHtml || ''}
+          ${compact ? '' : `<a class="msp2-back-link" href="${reviewHref}">⭐ 重溫中心</a>`}
           <span data-topbar-sync></span>
         </div>
       </div>
@@ -74,9 +75,19 @@
 
     const syncSlot = container.querySelector('[data-topbar-sync]');
     if (global.MSP2_CLOUD && syncSlot) {
-      global.MSP2_CLOUD.renderSyncPill(syncSlot);
+      global.MSP2_CLOUD.renderSyncPill(syncSlot, { compact });
     }
     return container;
+  }
+
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      const swUrl = getRootPrefix() + 'sw.js';
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('load', registerServiceWorker);
   }
 
   function renderErrorFallback(container, err) {

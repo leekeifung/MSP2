@@ -23,11 +23,13 @@
      - A `📝 備註` icon on any tracked item lets parents or teachers add a quick `conceptTag` or `teacherNote` explaining *why* Lewis did not understand it.
 - **Cross-Subject Review Hub**: Parents and Lewis Lee can view weak/unfamiliar items aggregated across Chinese, English, Putonghua, Math, Humanities, Science, and Christian Studies in `index.html` and `app/review-hub.html`.
 - **Top-Bar Sync Pill & Cloud Settings Modal**:
+  - Pre-configured out-of-the-box with `beijing-2026` Supabase (`shzvpgazefqomqkwvmkj`, `public.msp2_profiles`) so Mac, iPad, and iPhone sync automatically on first launch while still supporting offline-first `localStorage` caching and custom overrides.
   - Persistent status pill in the header of `index.html` and all `app/*.html` pages:
-    - `🟢 李以諄 (Lewis) · 雲端已同步` (Synced)
-    - `🟡 李以諄 (Lewis) · 本機已儲存 (點擊設定雲端)` (Local only / Offline)
-    - `🔄 同步中...` (Syncing)
+    - `🟢 李以諄 · 雲端已同步` (Synced)
+    - `🟡 本機儲存 (未連線雲端)` (Local only)
+    - `🔄 同步中…` (Syncing)
+    - `🔴 離線模式` / `🔴 雲端同步失敗` (Offline / Error)
   - Clicking the pill opens a **Cloud Sync & Backup Modal** where parents can:
-    - Paste their Cloud Database URL & API Key / Secret PIN (saved locally in `msp2_cloud_config`).
-    - Click **"立即同步 (Sync Now)"**.
-    - Click **"匯出備份 JSON / CSV (Export)"** or **"匯入備份 (Import)"** as an additional manual backup.
+    - Copy the one-click Supabase setup SQL or generate a `#cloud_setup=` cross-device pairing link.
+    - Click **"🔌 測試連線並立即同步 (Test & Sync Now)"**.
+    - Click **"⬇ 匯出 JSON / 📊 匯出 CSV"** or **"⬆ 匯入 JSON"** as an additional manual backup.

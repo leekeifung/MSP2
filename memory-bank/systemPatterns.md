@@ -95,8 +95,20 @@ Since the site is hosted on static GitHub Pages (`leekeifung.github.io/MSP2/`):
      - **Option A**: Firebase Realtime Database REST URL
      - **Option B**: Supabase REST URL + Anon Key
    - **Smart Conflict Resolution**: Merge `items` dictionaries by comparing `lastReviewedAt` timestamps per item ID so practicing on the iPad never overwrites a note added on the PC.
-3. **Client-Side Secret Isolation**:
-   - Cloud Database URL, API Key, and/or Secret PIN are stored in browser `localStorage` key `msp2_cloud_config` so secrets are **never** committed to the public GitHub repository.
+3. **Default Supabase Cloud Sync (`beijing-2026`) & `sb_publishable_` Header Rule**:
+   - `DEFAULT_SUPABASE_CONFIG` in `js/cloud-sync.js` connects out-of-the-box to `https://shzvpgazefqomqkwvmkj.supabase.co` (`public.msp2_profiles`) using a `sb_publishable_...` key protected by Postgres RLS, while `localStorage` (`msp2_cloud_config`) can still override it.
+   - **CRITICAL**: `buildSupabaseHeaders()` omits `Authorization: Bearer ...` when `apiKey` starts with `sb_` (sending `apikey` only, because PostgREST rejects non-JWT `sb_publishable_` tokens with `401 Invalid JWT`), and includes `Authorization: Bearer` only for legacy `eyJ...` JWT keys.
+
+## PWA & Mobile/iPad/macOS UX Patterns (`manifest.json`, `sw.js`, `js/app-router.js`, `js/dictation-rich.js`)
+1. **Single Compact Sticky Topbar (`compact` mode)**:
+   - App pages pass `compact: true` and `extraSlotHtml` to `MSP2_ROUTER.renderTopbar()` so navigation, lesson title, quick audio controls, and the Cloud Sync Pill sit in one sticky bar with `env(safe-area-inset-top)` padding—eliminating duplicate hero banners.
+2. **Zero-Jump In-Place Updates**:
+   - Interactive study views (such as Dictation Focus Mode) update card DOM nodes in-place (`updateVocabCardInPlace`) rather than re-rendering the entire tab or calling `window.scrollTo`, preventing viewport scroll jumps on iOS/iPadOS Safari.
+   - Horizontal number/tab strips auto-center the active pill using container-only `bar.scrollTo({ left, behavior: 'smooth' })` (`updatePillScroll`) rather than `scrollIntoView`, guaranteeing zero vertical window scroll jump on iOS/iPadOS Safari.
+3. **Multi-Modal Navigation**:
+   - Supports mobile thumb buttons (`⏮` / `⏭`), horizontal touch swipe gestures on focus cards, and desktop/iPad keyboard shortcuts (`ArrowLeft`/`ArrowRight`, `Space`, `H`, `M`).
+4. **Network-First PWA Shell**:
+   - `manifest.json` + `assets/icons/*` + `sw.js` (network-first with cache fallback for static assets, bypassing external APIs) enable iOS/iPadOS "Add to Home Screen" standalone launch.
 
 ## Step 5: Dual-Engine TTS & Natural Voice Optimization (`js/tts-engine.js`)
 1. **Engine 1 — Smart Web Speech API (Default)**:

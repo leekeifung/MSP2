@@ -4,7 +4,7 @@
 .msp2-topbar {
   background: linear-gradient(135deg, #3554d1 0%, #6c3ecf 100%);
   color: #fff;
-  padding: 12px 18px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -17,29 +17,46 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
-.msp2-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.msp2-breadcrumb { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.msp2-title-wrap { min-width: 0; flex: 1 1 auto; }
 .msp2-back-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 14px;
-  border-radius: 12px;
+  gap: 5px;
+  min-height: 38px;
+  padding: 5px 11px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   color: #fff;
   text-decoration: none;
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .msp2-back-link:hover { background: rgba(255, 255, 255, 0.28); }
 .msp2-crumb-sep { opacity: 0.65; font-weight: 700; }
-.msp2-lesson-title { font-size: clamp(1.05rem, 2.5vw, 1.35rem); font-weight: 800; line-height: 1.25; color: #fff; }
-.msp2-lesson-sub { font-size: 0.8rem; opacity: 0.88; }
-.msp2-topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.msp2-lesson-title {
+  font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msp2-lesson-sub { font-size: 0.76rem; opacity: 0.86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msp2-topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
+.msp2-topbar-compact .sync-pill { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; }
+@media (max-width: 640px) {
+  .msp2-topbar { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; }
+  .msp2-topbar-inner { flex-wrap: nowrap; gap: 6px; }
+  .msp2-back-link { min-height: 36px; padding: 4px 9px; font-size: 0.82rem; }
+  .msp2-lesson-title { font-size: 0.92rem; }
+}
 
 /* Cloud Sync Status Pill */
 .sync-pill {
@@ -97,20 +114,20 @@
   transition: width 0.3s ease;
 }
 
-  100 | .feedback-banner {
-  101 |   display: flex;
-  102 |   align-items: center;
-  103 |   justify-content: space-between;
-  104 |   gap: 12px;
-  105 |   padding: 14px 18px;
-  106 |   border-radius: 14px;
-  107 |   font-weight: 700;
-  108 |   border: 1.5px solid var(--line);
-  109 |   background: #f8fafc;
-  110 | }
-  111 | .feedback-banner.ok   { background: var(--green-soft); border-color: #86efac; color: var(--green); }
-  112 | .feedback-banner.err  { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
-  113 | .feedback-banner.warn { background: var(--amber-soft); border-color: #fcd34d; color: var(--amber); }
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-weight: 700;
+  border: 1.5px solid var(--line);
+  background: #f8fafc;
+}
+.feedback-banner.ok   { background: var(--green-soft); border-color: #86efac; color: var(--green); }
+.feedback-banner.err  { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
+.feedback-banner.warn { background: var(--amber-soft); border-color: #fcd34d; color: var(--amber); }
 
 /* 3. Interactive TTS Control Bar */
 .tts-bar {

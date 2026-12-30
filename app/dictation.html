@@ -3,19 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MSP2 學習">
+  <meta name="theme-color" content="#4338ca">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
   <title>MSP2 · 互動默書與聽寫練習</title>
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/components.css">
   <style>
     .msp2-tabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      background: var(--paper); padding: 10px 12px;
+      display: flex; flex-wrap: nowrap; gap: 8px;
+      overflow-x: auto; white-space: nowrap;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      background: var(--paper); padding: 8px 10px;
       border-radius: var(--radius); border: 1.5px solid var(--line); box-shadow: var(--shadow);
     }
+    .msp2-tabs::-webkit-scrollbar { display: none; }
     .msp2-tab-btn {
-      flex: 1 1 auto; min-height: 46px; padding: 10px 14px;
-      border-radius: 12px; border: 1.5px solid var(--line); background: #f8fafc;
-      font-weight: 800; font-size: 0.94rem; color: var(--ink);
+      flex: 0 0 auto; min-height: 40px; padding: 6px 14px;
+      border-radius: 999px; border: 1.5px solid var(--line); background: #f8fafc;
+      font-weight: 800; font-size: 0.88rem; color: var(--ink); white-space: nowrap;
     }
     .msp2-tab-btn.active {
       background: var(--primary); border-color: var(--primary); color: #fff;
@@ -23,54 +35,83 @@
     }
     .msp2-tab-panel[hidden] { display: none !important; }
     .msp2-subtabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      padding: 8px 10px; border-radius: 14px;
+      display: flex; flex-wrap: nowrap; gap: 6px;
+      overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      padding: 6px 8px; border-radius: 14px;
       background: #f1f5f9; border: 1px solid var(--line);
     }
+    .msp2-subtabs::-webkit-scrollbar { display: none; }
     .msp2-subtab-btn {
-      flex: 1 1 auto; min-height: 42px; padding: 8px 12px;
+      flex: 0 0 auto; min-height: 38px; padding: 6px 12px;
       border-radius: 10px; border: 1.5px solid transparent; background: transparent;
-      font-weight: 800; font-size: 0.9rem; color: var(--muted);
+      font-weight: 800; font-size: 0.86rem; color: var(--muted); white-space: nowrap;
     }
     .msp2-subtab-btn.active {
       background: #fff; border-color: var(--primary); color: var(--primary-dark);
       box-shadow: 0 2px 8px rgba(23, 42, 69, 0.08);
     }
     .quick-voice-badge {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 4px;
       background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 0.85rem; font-weight: 800;
+      border-radius: 999px; padding: 2px 4px 2px 8px; font-size: 0.8rem; font-weight: 800;
+      white-space: nowrap; flex-shrink: 0;
     }
     .quick-voice-btn {
-      min-height: 30px; min-width: 30px; padding: 2px 8px;
+      min-height: 30px; min-width: 28px; padding: 2px 7px;
       border-radius: 999px; border: none; background: rgba(255,255,255,0.22);
-      color: #fff; font-weight: 800; font-size: 0.84rem;
+      color: #fff; font-weight: 800; font-size: 0.78rem;
     }
     .quick-voice-btn:hover { background: rgba(255,255,255,0.35); }
+    .quick-mastery-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(22, 163, 74, 0.25); border: 1px solid rgba(134, 239, 172, 0.5);
+      border-radius: 999px; padding: 3px 9px; font-size: 0.78rem; font-weight: 800;
+      color: #fff; white-space: nowrap; flex-shrink: 0;
+    }
+    @media (max-width: 420px) { .quick-mastery-badge { display: none; } }
     .focus-word-card {
       background: var(--paper); border: 2px solid #c7d7fe; border-radius: 22px;
-      padding: 24px 20px; display: flex; flex-direction: column; gap: 16px;
+      padding: 18px 16px; display: flex; flex-direction: column; gap: 14px;
       box-shadow: var(--shadow-lg); max-width: 680px; margin: 0 auto; width: 100%;
+      touch-action: pan-y;
     }
     .focus-word-display {
       font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 900; color: var(--ink);
       letter-spacing: 0.08em; text-align: center; padding: 14px 10px;
       background: #f8faff; border-radius: 16px; border: 1.5px dashed #c7d7fe;
+      transition: filter 0.15s ease;
     }
     .word-pill-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-      padding: 10px; background: #f8fafc; border-radius: 14px; border: 1px solid var(--line);
+      display: flex; flex-wrap: nowrap; gap: 6px;
+      overflow-x: auto; scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      padding: 8px 10px; background: #f8fafc; border-radius: 14px; border: 1px solid var(--line);
     }
+    .word-pill-bar::-webkit-scrollbar { display: none; }
     .word-pill-btn {
-      min-width: 38px; min-height: 38px; padding: 4px 8px;
-      border-radius: 10px; border: 1.5px solid var(--line); background: #fff;
+      flex: 0 0 auto; scroll-snap-align: center;
+      min-width: 40px; min-height: 38px; padding: 4px 10px;
+      border-radius: 999px; border: 1.5px solid var(--line); background: #fff;
       font-weight: 800; font-size: 0.86rem; color: var(--ink);
     }
-    .word-pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .word-pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(74,108,247,0.3); }
     .word-pill-btn.mastered { border-color: #4ade80; background: #f0fdf4; color: #15803d; }
     .word-pill-btn.unfamiliar { border-color: #fb7185; background: #fff1f2; color: #be123c; }
     .word-pill-btn.active.mastered,
     .word-pill-btn.active.unfamiliar { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .focus-thumb-nav {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .focus-thumb-btn {
+      min-height: 48px; font-size: 1rem; font-weight: 800; border-radius: 14px;
+    }
+    .kbd-hint-bar { font-size: 0.78rem; color: var(--muted); text-align: center; }
+    @media (max-width: 768px) { .kbd-hint-bar { display: none; } }
+    .filter-scroll-row {
+      display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; white-space: nowrap;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .filter-scroll-row::-webkit-scrollbar { display: none; }
     .step-nav-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
       background: var(--paper); padding: 12px 16px; border-radius: var(--radius);
@@ -160,11 +201,7 @@
 
         if (Array.isArray(data.vocab) && Array.isArray(data.paragraphs) && window.MSP2_RICH_DICTATION) {
           ttsBar.hidden = true;
-          MSP2_ROUTER.renderTopBar(topbar, {
-            title: `✍️ ${data.shortTitle || title}`,
-            subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · ${data.dictationDate || '互動默書'}`
-          });
-          window.MSP2_RICH_DICTATION.mount({ subject, lesson, data, ttsBar, shell });
+          window.MSP2_RICH_DICTATION.mount({ subject, lesson, data, topbar, ttsBar, shell });
           return;
         }
 

@@ -6,11 +6,11 @@
   'use strict';
 
   const MAIN_TABS = [
-    { id: 'vocab', label: '📝 第一部分：詞語' },
-    { id: 'paragraphs', label: '📖 第二部分：課文段落' },
-    { id: 'radical', label: '🐚 第三部分：部件「貝」' },
-    { id: 'progress', label: '📊 學習紀錄' },
-    { id: 'voice', label: '🔊 聲音設定' }
+    { id: 'vocab', label: '📝 詞語' },
+    { id: 'paragraphs', label: '📖 段落' },
+    { id: 'radical', label: '🐚 部件「貝」' },
+    { id: 'progress', label: '📊 紀錄' },
+    { id: 'voice', label: '🔊 聲音' }
   ];
 
   function esc(str) {
@@ -18,10 +18,11 @@
   }
 
   function mount(ctx) {
-    const { subject, lesson, data, ttsBar, shell } = ctx;
+    const { subject, lesson, data, topbar, ttsBar, shell } = ctx;
     if (ttsBar) { ttsBar.hidden = true; ttsBar.innerHTML = ''; }
 
     const title = data.title || lesson;
+    const shortTitle = data.shortTitle || title;
     const vocabList = data.vocab || [];
     const paragraphs = data.paragraphs || [];
     const radicalData = data.radicalPractice || {};
@@ -79,9 +80,16 @@
       MSP2_TTS.stop();
     }
 
-    function scrollTopSmooth() {
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      catch (_) { window.scrollTo(0, 0); }
+    function scrollToWorkspace() {
+      const ws = document.getElementById('dictation-workspace');
+      if (ws) {
+        const topbarH = topbar ? topbar.getBoundingClientRect().height : 56;
+        const y = ws.getBoundingClientRect().top + window.scrollY - topbarH - 8;
+        if (window.scrollY > y + 20 || window.scrollY < y - 120) {
+          try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+          catch (_) { window.scrollTo(0, Math.max(0, y)); }
+        }
+      }
     }
 
     function switchMainTab(tabId, shouldScroll = true) {
@@ -89,7 +97,7 @@
       activeTab = MAIN_TABS.some(t => t.id === tabId) ? tabId : 'vocab';
       try { sessionStorage.setItem(tabStorageKey, activeTab); } catch (_) {}
       renderShell();
-      if (shouldScroll) scrollTopSmooth();
+      if (shouldScroll) scrollToWorkspace();
     }
 
     function computeLessonSummary() {
@@ -113,49 +121,62 @@
       `;
     }
 
-    function renderShell() {
+    function renderCompactTopbar() {
+      if (!topbar || !global.MSP2_ROUTER) return;
       const stats = computeLessonSummary();
       const langLabel = currentLang === 'zh-HK' ? '粵語' : '普通話';
       const rateLabel = `${Number(MSP2_TTS.getRate()).toFixed(1)}x`;
+      const extraSlotHtml = `
+        <div class="quick-voice-badge" title="即時切換語言或進入聲音設定">
+          <button type="button" class="quick-voice-btn" id="quickLangToggleBtn">🗣️ ${langLabel} ${rateLabel}</button>
+          <button type="button" class="quick-voice-btn" id="quickVoiceTabBtn" aria-label="聲音設定">⚙️</button>
+        </div>
+        <span class="quick-mastery-badge" id="quickMasteryBadge" title="本課已掌握進度">✅ ${stats.mastered}/${stats.total}</span>
+      `;
+      global.MSP2_ROUTER.renderTopBar(topbar, {
+        compact: true,
+        title: shortTitle,
+        subtitle: `${data.dictationDate ? data.dictationDate.split('(')[0].trim() : '互動默書'}`,
+        extraSlotHtml
+      });
+      const langBtn = document.getElementById('quickLangToggleBtn');
+      const voiceBtn = document.getElementById('quickVoiceTabBtn');
+      if (langBtn) {
+        langBtn.addEventListener('click', () => {
+          currentLang = currentLang === 'zh-HK' ? 'zh-CN' : 'zh-HK';
+          stopAllAudio();
+          const savedY = window.scrollY;
+          renderShell();
+          window.scrollTo(0, savedY);
+        });
+      }
+      if (voiceBtn) {
+        voiceBtn.addEventListener('click', () => switchMainTab('voice'));
+      }
+    }
+
+    function renderShell() {
+      renderCompactTopbar();
+      const stats = computeLessonSummary();
 
       shell.innerHTML = `
-        <section class="dict-hero">
-          <div class="row" style="justify-content:space-between; align-items:flex-start;">
-            <h1>${esc(title)}</h1>
-            <div class="quick-voice-badge" title="即時切換語言或進入聲音設定">
-              <button type="button" class="quick-voice-btn" id="quickLangToggleBtn">🗣️ ${langLabel} · ${rateLabel}</button>
-              <button type="button" class="quick-voice-btn" id="quickVoiceTabBtn" aria-label="聲音設定">⚙️</button>
-            </div>
-          </div>
-          <div class="dict-hero-meta">
-            <span class="dict-hero-pill">📅 ${esc(data.dictationDate || '2027年1月5日')}</span>
-            <span class="dict-hero-pill">👦 ${esc(data.studentName || '李以諄 (Lewis Lee)')}</span>
-            <span class="dict-hero-pill">✅ 已掌握 ${stats.mastered} / ${stats.total}</span>
-            ${stats.unfamiliar > 0 ? `<span class="dict-hero-pill" style="background:rgba(239,68,68,0.35);">🚩 需重溫 ${stats.unfamiliar}</span>` : ''}
-          </div>
-        </section>
+        <div id="dictation-workspace" class="stack">
+          <nav class="msp2-tabs" role="tablist" aria-label="默書分頁">
+            ${MAIN_TABS.map(t => `
+              <button type="button" role="tab" aria-selected="${activeTab === t.id ? 'true' : 'false'}" class="msp2-tab-btn ${activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
+                ${esc(t.label)}${t.id === 'vocab' ? ` (${vocabList.length})` : ''}
+              </button>
+            `).join('')}
+          </nav>
 
-        <nav class="msp2-tabs" role="tablist" aria-label="默書分頁">
-          ${MAIN_TABS.map(t => `
-            <button type="button" role="tab" aria-selected="${activeTab === t.id ? 'true' : 'false'}" class="msp2-tab-btn ${activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
-              ${esc(t.label)}${t.id === 'vocab' ? ` (${vocabList.length})` : ''}
-            </button>
-          `).join('')}
-        </nav>
-
-        <section id="panel-vocab" class="msp2-tab-panel stack" ${activeTab === 'vocab' ? '' : 'hidden'}></section>
-        <section id="panel-paragraphs" class="msp2-tab-panel stack" ${activeTab === 'paragraphs' ? '' : 'hidden'}></section>
-        <section id="panel-radical" class="msp2-tab-panel stack" ${activeTab === 'radical' ? '' : 'hidden'}></section>
-        <section id="panel-progress" class="msp2-tab-panel stack" ${activeTab === 'progress' ? '' : 'hidden'}></section>
-        <section id="panel-voice" class="msp2-tab-panel stack" ${activeTab === 'voice' ? '' : 'hidden'}></section>
+          <section id="panel-vocab" class="msp2-tab-panel active-tab-panel stack" ${activeTab === 'vocab' ? '' : 'hidden'}></section>
+          <section id="panel-paragraphs" class="msp2-tab-panel active-tab-panel stack" ${activeTab === 'paragraphs' ? '' : 'hidden'}></section>
+          <section id="panel-radical" class="msp2-tab-panel active-tab-panel stack" ${activeTab === 'radical' ? '' : 'hidden'}></section>
+          <section id="panel-progress" class="msp2-tab-panel active-tab-panel stack" ${activeTab === 'progress' ? '' : 'hidden'}></section>
+          <section id="panel-voice" class="msp2-tab-panel active-tab-panel stack" ${activeTab === 'voice' ? '' : 'hidden'}></section>
+        </div>
       `;
 
-      document.getElementById('quickLangToggleBtn').addEventListener('click', () => {
-        currentLang = currentLang === 'zh-HK' ? 'zh-CN' : 'zh-HK';
-        stopAllAudio();
-        renderShell();
-      });
-      document.getElementById('quickVoiceTabBtn').addEventListener('click', () => switchMainTab('voice'));
       shell.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
       });
@@ -187,7 +208,7 @@
               <button type="button" class="btn-sm ${vocabShuffled ? 'btn-warn' : ''}" id="shuffleVocabBtn">🔀 ${vocabShuffled ? '隨機中' : '隨機抽默'}</button>
             </div>
           </div>
-          <div class="row">
+          <div class="filter-scroll-row">
             <button type="button" class="btn-sm ${vocabFilter === 'all' ? 'btn-primary' : ''}" data-vfilter="all">全部 (${vocabList.length})</button>
             ${groups.map(g => {
               const cnt = vocabList.filter(v => v.lessonGroup === g).length;
@@ -201,7 +222,7 @@
       `;
 
       container.querySelectorAll('[data-vmode]').forEach(btn => {
-        btn.addEventListener('click', () => { stopAllAudio(); vocabMode = btn.dataset.vmode; renderVocabTab(container); scrollTopSmooth(); });
+        btn.addEventListener('click', () => { stopAllAudio(); vocabMode = btn.dataset.vmode; renderVocabTab(container); });
       });
       container.querySelectorAll('[data-vfilter]').forEach(btn => {
         btn.addEventListener('click', () => { stopAllAudio(); vocabFilter = btn.dataset.vfilter; vocabFocusIdx = 0; renderVocabTab(container); });
@@ -220,31 +241,49 @@
       else renderVocabListMode(stage, filtered);
     }
 
+  function updatePillScroll(stage) {
+    // Scroll ONLY the horizontal word-pill-bar container — NEVER vertical window!
+    const bar = document.getElementById('wordPillBar');
+    const activePill = bar && bar.querySelector(`.word-pill-btn[data-jump-idx="${vocabFocusIdx}"]`);
+    if (bar && activePill) {
+      const targetLeft = activePill.offsetLeft - (bar.clientWidth / 2) + (activePill.offsetWidth / 2);
+      try {
+        bar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      } catch (_) {
+        bar.scrollLeft = Math.max(0, targetLeft);
+      }
+    }
+  }
     function renderVocabFocusMode(stage, filtered, tabContainer) {
       const v = filtered[vocabFocusIdx];
       const tracked = MSP2_TRACKER.getItem(subject, lesson, v.itemKey);
 
       stage.innerHTML = `
-        <div class="word-pill-bar" aria-label="詞語快速跳轉">
+        <div class="word-pill-bar" id="wordPillBar" aria-label="詞語快速跳轉">
           ${filtered.map((item, idx) => {
             const st = MSP2_TRACKER.getItem(subject, lesson, item.itemKey)?.status || '';
             return `<button type="button" class="word-pill-btn ${idx === vocabFocusIdx ? 'active' : ''} ${st}" data-jump-idx="${idx}" title="${esc(item.word)}">${idx + 1}</button>`;
           }).join('')}
         </div>
 
-        <article class="focus-word-card" data-vocab-id="${v.id}">
+        <article class="focus-word-card" id="focusWordCard" data-vocab-id="${v.id}">
           <div class="row" style="justify-content:space-between;">
-            <span class="pill">${vocabFocusIdx + 1} / ${filtered.length} · ${esc(v.lessonGroup)}</span>
+            <span class="pill" id="focusMetaPill">${vocabFocusIdx + 1} / ${filtered.length} · ${esc(v.lessonGroup)}</span>
             <div class="row">
               <button type="button" class="btn-sm" id="focusMaskBtn">${focusWordMasked ? '👁 顯示詞語' : '🙈 遮蓋默寫'}</button>
               <button type="button" class="btn-sm" id="focusHintBtn">${focusHintShown ? '🙈 隱藏提示' : '💡 顯示提示'}</button>
             </div>
           </div>
 
-          <div class="focus-word-display" style="filter:${focusWordMasked ? 'blur(12px)' : 'none'};">${esc(v.word)}</div>
+          <div class="focus-word-display" id="focusWordDisplay" style="filter:${focusWordMasked ? 'blur(12px)' : 'none'};">${esc(v.word)}</div>
 
           <div id="focusHintBox" class="feedback-banner" ${focusHintShown ? '' : 'hidden'} style="font-weight:600; font-size:0.94rem;">
             💡 ${esc(v.hint)}
+          </div>
+
+          <div class="focus-thumb-nav">
+            <button type="button" class="btn-sm focus-thumb-btn" id="focusPrevBtn" ${vocabFocusIdx === 0 ? 'disabled' : ''}>⏮ 上一詞</button>
+            <button type="button" class="btn-sm btn-primary focus-thumb-btn" id="focusNextBtn" ${vocabFocusIdx >= filtered.length - 1 ? 'disabled' : ''}>⏭ 下一詞</button>
           </div>
 
           <div class="row" style="justify-content:center;">
@@ -266,30 +305,97 @@
               <button type="button" class="btn-sm btn-review ${tracked?.status === 'unfamiliar' ? 'active' : ''}" id="focusRevBtn">🚩 不懂</button>
               <button type="button" class="btn-sm" id="focusNoteBtn">📝 備註</button>
             </div>
-            <div class="row">
-              <button type="button" class="btn-sm" id="focusPrevBtn" ${vocabFocusIdx === 0 ? 'disabled' : ''}>⏮ 上一詞</button>
-              <button type="button" class="btn-sm btn-primary" id="focusNextBtn" ${vocabFocusIdx >= filtered.length - 1 ? 'disabled' : ''}>⏭ 下一詞</button>
-            </div>
+            <span class="kbd-hint-bar">⌨️ ←/→ 切換 · Space 朗讀 · H 提示 · M 遮蓋</span>
           </div>
         </article>
       `;
-      bindVocabFocusEvents(stage, filtered, tabContainer, v);
+
+      updatePillScroll(stage);
+      bindVocabFocusEvents(stage, filtered, tabContainer);
     }
 
-    function bindVocabFocusEvents(stage, filtered, tabContainer, v) {
-      stage.querySelectorAll('[data-jump-idx]').forEach(btn => {
-        btn.addEventListener('click', () => { stopAllAudio(); vocabFocusIdx = Number(btn.dataset.jumpIdx); renderVocabFocusMode(stage, filtered, tabContainer); scrollTopSmooth(); });
+    function updateVocabCardInPlace(stage, filtered) {
+      const v = filtered[vocabFocusIdx];
+      if (!v) return;
+      const tracked = MSP2_TRACKER.getItem(subject, lesson, v.itemKey);
+      const card = document.getElementById('focusWordCard');
+      if (!card) { renderVocabFocusMode(stage, filtered); return; }
+      card.dataset.vocabId = v.id;
+
+      const metaPill = document.getElementById('focusMetaPill');
+      if (metaPill) metaPill.textContent = `${vocabFocusIdx + 1} / ${filtered.length} · ${v.lessonGroup}`;
+      const wordDisp = document.getElementById('focusWordDisplay');
+      if (wordDisp) {
+        wordDisp.textContent = v.word;
+        wordDisp.style.filter = focusWordMasked ? 'blur(12px)' : 'none';
+      }
+      const hintBox = document.getElementById('focusHintBox');
+      if (hintBox) { hintBox.textContent = `💡 ${v.hint}`; hintBox.hidden = !focusHintShown; }
+      const maskBtn = document.getElementById('focusMaskBtn');
+      if (maskBtn) maskBtn.textContent = focusWordMasked ? '👁 顯示詞語' : '🙈 遮蓋默寫';
+      const hintBtn = document.getElementById('focusHintBtn');
+      if (hintBtn) hintBtn.textContent = focusHintShown ? '🙈 隱藏提示' : '💡 顯示提示';
+      const inp = document.getElementById('focusInput');
+      if (inp) inp.value = vocabAnswers[v.id] || '';
+      const fb = document.getElementById('focusCheckFb');
+      if (fb) fb.hidden = true;
+      const cdBanner = document.getElementById('focusCountdownBanner');
+      if (cdBanner) cdBanner.hidden = true;
+
+      const prevBtn = document.getElementById('focusPrevBtn');
+      const nextBtn = document.getElementById('focusNextBtn');
+      if (prevBtn) prevBtn.disabled = vocabFocusIdx === 0;
+      if (nextBtn) nextBtn.disabled = vocabFocusIdx >= filtered.length - 1;
+
+      const knowBtn = document.getElementById('focusKnowBtn');
+      const revBtn = document.getElementById('focusRevBtn');
+      if (knowBtn) knowBtn.classList.toggle('active', tracked?.status === 'mastered');
+      if (revBtn) revBtn.classList.toggle('active', tracked?.status === 'unfamiliar');
+
+      const masteryBadge = document.getElementById('quickMasteryBadge');
+      if (masteryBadge) {
+        const stats = computeLessonSummary();
+        masteryBadge.textContent = `✅ ${stats.mastered}/${stats.total}`;
+      }
+
+      stage.querySelectorAll('.word-pill-btn').forEach((btn) => {
+        const idx = Number(btn.dataset.jumpIdx);
+        const item = filtered[idx];
+        const st = item ? (MSP2_TRACKER.getItem(subject, lesson, item.itemKey)?.status || '') : '';
+        btn.className = `word-pill-btn ${idx === vocabFocusIdx ? 'active' : ''} ${st}`;
       });
-      document.getElementById('focusMaskBtn').addEventListener('click', () => { focusWordMasked = !focusWordMasked; renderVocabFocusMode(stage, filtered, tabContainer); });
-      document.getElementById('focusHintBtn').addEventListener('click', () => { focusHintShown = !focusHintShown; renderVocabFocusMode(stage, filtered, tabContainer); });
-      document.getElementById('focusSpeakBtn').addEventListener('click', () => MSP2_TTS.speak(v.word, { lang: currentLang }));
-      document.getElementById('focusSpeakAltBtn').addEventListener('click', () => MSP2_TTS.speak(v.word, { lang: currentLang === 'zh-HK' ? 'zh-CN' : 'zh-HK' }));
+      updatePillScroll(stage);
+    }
+
+    function bindVocabFocusEvents(stage, filtered) {
+      const getCur = () => filtered[vocabFocusIdx];
+      const goToIdx = (nextIdx) => {
+        const clamped = Math.max(0, Math.min(filtered.length - 1, nextIdx));
+        if (clamped === vocabFocusIdx) return;
+        stopAllAudio();
+        vocabFocusIdx = clamped;
+        updateVocabCardInPlace(stage, filtered);
+      };
+
+      stage.querySelectorAll('[data-jump-idx]').forEach(btn => {
+        btn.addEventListener('click', () => goToIdx(Number(btn.dataset.jumpIdx)));
+      });
+      document.getElementById('focusMaskBtn').addEventListener('click', () => {
+        focusWordMasked = !focusWordMasked;
+        updateVocabCardInPlace(stage, filtered);
+      });
+      document.getElementById('focusHintBtn').addEventListener('click', () => {
+        focusHintShown = !focusHintShown;
+        updateVocabCardInPlace(stage, filtered);
+      });
+      document.getElementById('focusSpeakBtn').addEventListener('click', () => MSP2_TTS.speak(getCur().word, { lang: currentLang }));
+      document.getElementById('focusSpeakAltBtn').addEventListener('click', () => MSP2_TTS.speak(getCur().word, { lang: currentLang === 'zh-HK' ? 'zh-CN' : 'zh-HK' }));
 
       document.getElementById('focusCountdownBtn').addEventListener('click', async () => {
+        const v = getCur();
         stopAllAudio();
         focusWordMasked = true;
-        const wordDisp = stage.querySelector('.focus-word-display');
-        if (wordDisp) wordDisp.style.filter = 'blur(12px)';
+        updateVocabCardInPlace(stage, filtered);
         const cdBanner = document.getElementById('focusCountdownBanner');
         cdBanner.hidden = false;
         cdBanner.className = 'feedback-banner warn';
@@ -304,26 +410,60 @@
         cdBanner.textContent = '✍️ 默寫時間到！可按「✅ 核對」或「👁 顯示詞語」檢查。';
       });
 
-      document.getElementById('focusInput').addEventListener('input', e => { vocabAnswers[v.id] = e.target.value; });
+      document.getElementById('focusInput').addEventListener('input', e => { vocabAnswers[getCur().id] = e.target.value; });
       document.getElementById('focusCheckBtn').addEventListener('click', () => {
+        const v = getCur();
         const fb = document.getElementById('focusCheckFb');
         const actual = String(vocabAnswers[v.id] || '').trim();
-        fb.hidden = false;
-        if (actual === v.word) {
-          fb.className = 'feedback-banner ok'; fb.textContent = `✔ 正確！「${v.word}」`;
+        const isCorrect = actual === v.word;
+        if (isCorrect) {
           MSP2_TRACKER.recordCorrect({ subject, lessonId: lesson, lessonTitle: title, itemKey: v.itemKey, prompt: v.word });
         } else {
-          fb.className = 'feedback-banner err'; fb.textContent = `✕ 正確答案：${v.word}${actual ? `（你寫了：${actual}）` : '（未作答）'}`;
           MSP2_TRACKER.recordMistake({ subject, lessonId: lesson, lessonTitle: title, itemKey: v.itemKey, prompt: v.word, lastWrongAttempt: actual, diagnosticReason: actual ? '詞語默寫有誤' : '未作答' });
         }
+        updateVocabCardInPlace(stage, filtered);
+        fb.hidden = false;
+        fb.className = isCorrect ? 'feedback-banner ok' : 'feedback-banner err';
+        fb.textContent = isCorrect ? `✔ 正確！「${v.word}」` : `✕ 正確答案：${v.word}${actual ? `（你寫了：${actual}）` : '（未作答）'}`;
       });
 
-      const trackBase = { subject, lessonId: lesson, lessonTitle: title, itemKey: v.itemKey, category: 'word', prompt: v.word, fullContext: v.example || v.word, conceptTag: v.lessonGroup };
-      document.getElementById('focusKnowBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem(Object.assign({}, trackBase, { status: 'mastered' })); renderVocabTab(tabContainer); });
-      document.getElementById('focusRevBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem(Object.assign({}, trackBase, { status: 'unfamiliar' })); renderVocabTab(tabContainer); });
-      document.getElementById('focusNoteBtn').addEventListener('click', () => { MSP2_TRACKER.openNoteModal(trackBase, () => renderVocabTab(tabContainer)); });
-      document.getElementById('focusPrevBtn').addEventListener('click', () => { if (vocabFocusIdx > 0) { stopAllAudio(); vocabFocusIdx -= 1; renderVocabFocusMode(stage, filtered, tabContainer); scrollTopSmooth(); } });
-      document.getElementById('focusNextBtn').addEventListener('click', () => { if (vocabFocusIdx < filtered.length - 1) { stopAllAudio(); vocabFocusIdx += 1; renderVocabFocusMode(stage, filtered, tabContainer); scrollTopSmooth(); } });
+      const makeTrackBase = () => {
+        const v = getCur();
+        return { subject, lessonId: lesson, lessonTitle: title, itemKey: v.itemKey, category: 'word', prompt: v.word, fullContext: v.example || v.word, conceptTag: v.lessonGroup };
+      };
+      document.getElementById('focusKnowBtn').addEventListener('click', () => {
+        MSP2_TRACKER.upsertItem(Object.assign({}, makeTrackBase(), { status: 'mastered' }));
+        updateVocabCardInPlace(stage, filtered);
+      });
+      document.getElementById('focusRevBtn').addEventListener('click', () => {
+        MSP2_TRACKER.upsertItem(Object.assign({}, makeTrackBase(), { status: 'unfamiliar' }));
+        updateVocabCardInPlace(stage, filtered);
+      });
+      document.getElementById('focusNoteBtn').addEventListener('click', () => {
+        MSP2_TRACKER.openNoteModal(makeTrackBase(), () => updateVocabCardInPlace(stage, filtered));
+      });
+      document.getElementById('focusPrevBtn').addEventListener('click', () => goToIdx(vocabFocusIdx - 1));
+      document.getElementById('focusNextBtn').addEventListener('click', () => goToIdx(vocabFocusIdx + 1));
+
+      const cardEl = document.getElementById('focusWordCard');
+      if (cardEl) {
+        let touchStartX = 0, touchStartY = 0;
+        cardEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        cardEl.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) goToIdx(vocabFocusIdx + 1);
+            else goToIdx(vocabFocusIdx - 1);
+          }
+        }, { passive: true });
+      }
     }
     function renderVocabListMode(stage, filtered) {
       stage.innerHTML = `
@@ -492,21 +632,57 @@
 
       document.getElementById('paraPunctToggle').addEventListener('change', e => { MSP2_TTS.setReadPunctuation(e.target.checked); });
       container.querySelectorAll('[data-pidx]').forEach(btn => {
-        btn.addEventListener('click', () => { stopAllAudio(); activeParaIdx = Number(btn.dataset.pidx); activeChunkIdx = 0; renderParagraphsTab(container); scrollTopSmooth(); });
+        btn.addEventListener('click', () => { stopAllAudio(); activeParaIdx = Number(btn.dataset.pidx); activeChunkIdx = 0; renderParagraphsTab(container); });
       });
-      document.getElementById('toggleChunkMaskBtn').addEventListener('click', () => { chunkMasked = !chunkMasked; renderParagraphsTab(container); });
+      document.getElementById('toggleChunkMaskBtn').addEventListener('click', () => {
+        const savedY = window.scrollY;
+        chunkMasked = !chunkMasked;
+        renderParagraphsTab(container);
+        window.scrollTo(0, savedY);
+      });
       container.querySelectorAll('[data-cidx]').forEach(btn => {
-        btn.addEventListener('click', () => { stopAllAudio(); activeChunkIdx = Number(btn.dataset.cidx); renderParagraphsTab(container); MSP2_TTS.speak(chunks[activeChunkIdx].text, { lang: currentLang }); });
+        btn.addEventListener('click', () => {
+          const savedY = window.scrollY;
+          stopAllAudio();
+          activeChunkIdx = Number(btn.dataset.cidx);
+          renderParagraphsTab(container);
+          window.scrollTo(0, savedY);
+          MSP2_TTS.speak(chunks[activeChunkIdx].text, { lang: currentLang });
+        });
       });
-      document.getElementById('prevChunkBtn').addEventListener('click', () => { stopAllAudio(); activeChunkIdx = Math.max(0, activeChunkIdx - 1); renderParagraphsTab(container); MSP2_TTS.speak(chunks[activeChunkIdx].text, { lang: currentLang }); });
-      document.getElementById('nextChunkBtn').addEventListener('click', () => { stopAllAudio(); activeChunkIdx = Math.min(chunks.length - 1, activeChunkIdx + 1); renderParagraphsTab(container); MSP2_TTS.speak(chunks[activeChunkIdx].text, { lang: currentLang }); });
+      document.getElementById('prevChunkBtn').addEventListener('click', () => {
+        const savedY = window.scrollY;
+        stopAllAudio();
+        activeChunkIdx = Math.max(0, activeChunkIdx - 1);
+        renderParagraphsTab(container);
+        window.scrollTo(0, savedY);
+        MSP2_TTS.speak(chunks[activeChunkIdx].text, { lang: currentLang });
+      });
+      document.getElementById('nextChunkBtn').addEventListener('click', () => {
+        const savedY = window.scrollY;
+        stopAllAudio();
+        activeChunkIdx = Math.min(chunks.length - 1, activeChunkIdx + 1);
+        renderParagraphsTab(container);
+        window.scrollTo(0, savedY);
+        MSP2_TTS.speak(chunks[activeChunkIdx].text, { lang: currentLang });
+      });
       document.getElementById('replayChunkBtn').addEventListener('click', () => { stopAllAudio(); MSP2_TTS.speak(curChunk.text, { lang: currentLang }); });
       document.getElementById('playWholeParaBtn').addEventListener('click', () => { stopAllAudio(); MSP2_TTS.speak(para.fullText, { lang: currentLang }); });
       document.getElementById('stopParaBtn').addEventListener('click', () => { stopAllAudio(); const sb = document.getElementById('shadowBanner'); if (sb) sb.hidden = true; });
 
       const chunkTrackBase = { subject, lessonId: lesson, lessonTitle: title, itemKey: `chunk:${curChunk.id}`, category: 'sentence', prompt: curChunk.text, fullContext: para.fullText, conceptTag: para.title };
-      document.getElementById('markChunkKnowBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem(Object.assign({}, chunkTrackBase, { status: 'mastered' })); renderShell(); });
-      document.getElementById('markChunkRevBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem(Object.assign({}, chunkTrackBase, { status: 'unfamiliar' })); renderShell(); });
+      document.getElementById('markChunkKnowBtn').addEventListener('click', () => {
+        const savedY = window.scrollY;
+        MSP2_TRACKER.upsertItem(Object.assign({}, chunkTrackBase, { status: 'mastered' }));
+        renderShell();
+        window.scrollTo(0, savedY);
+      });
+      document.getElementById('markChunkRevBtn').addEventListener('click', () => {
+        const savedY = window.scrollY;
+        MSP2_TRACKER.upsertItem(Object.assign({}, chunkTrackBase, { status: 'unfamiliar' }));
+        renderShell();
+        window.scrollTo(0, savedY);
+      });
 
       async function runChunkSequence(isShadowing) {
         stopAllAudio();
@@ -562,7 +738,7 @@
       `;
 
       container.querySelectorAll('[data-rsub]').forEach(btn => {
-        btn.addEventListener('click', () => { stopAllAudio(); activeRadicalSub = btn.dataset.rsub; renderRadicalTab(container); scrollTopSmooth(); });
+        btn.addEventListener('click', () => { stopAllAudio(); activeRadicalSub = btn.dataset.rsub; renderRadicalTab(container); });
       });
 
       const subBody = document.getElementById('radicalSubBody');
@@ -756,6 +932,53 @@
         MSP2_TTS.speak(sample, { lang: currentLang });
       });
     }
+
+    // Keyboard shortcuts for macOS & iPad external keyboards
+    const onKeyDown = (e) => {
+      if (!document.body.contains(shell)) {
+        document.removeEventListener('keydown', onKeyDown);
+        return;
+      }
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (activeTab === 'paragraphs') {
+        if (e.key === 'ArrowLeft') {
+          const prev = document.getElementById('prevChunkBtn');
+          if (prev && !prev.disabled) { e.preventDefault(); prev.click(); }
+        } else if (e.key === 'ArrowRight') {
+          const next = document.getElementById('nextChunkBtn');
+          if (next && !next.disabled) { e.preventDefault(); next.click(); }
+        } else if (e.key === ' ' || e.code === 'Space') {
+          const replay = document.getElementById('replayChunkBtn');
+          if (replay) { e.preventDefault(); replay.click(); }
+        } else if (e.key === 'm' || e.key === 'M') {
+          const maskBtn = document.getElementById('toggleChunkMaskBtn');
+          if (maskBtn) { e.preventDefault(); maskBtn.click(); }
+        }
+        return;
+      }
+
+      if (activeTab !== 'vocab' || vocabMode !== 'focus') return;
+
+      if (e.key === 'ArrowLeft') {
+        const prevBtn = document.getElementById('focusPrevBtn');
+        if (prevBtn && !prevBtn.disabled) { e.preventDefault(); prevBtn.click(); }
+      } else if (e.key === 'ArrowRight') {
+        const nextBtn = document.getElementById('focusNextBtn');
+        if (nextBtn && !nextBtn.disabled) { e.preventDefault(); nextBtn.click(); }
+      } else if (e.key === ' ' || e.code === 'Space') {
+        const speakBtn = document.getElementById('focusSpeakBtn');
+        if (speakBtn) { e.preventDefault(); speakBtn.click(); }
+      } else if (e.key === 'h' || e.key === 'H') {
+        const hintBtn = document.getElementById('focusHintBtn');
+        if (hintBtn) { e.preventDefault(); hintBtn.click(); }
+      } else if (e.key === 'm' || e.key === 'M') {
+        const maskBtn = document.getElementById('focusMaskBtn');
+        if (maskBtn) { e.preventDefault(); maskBtn.click(); }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
 
     renderShell();
   }

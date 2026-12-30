@@ -1,20 +1,24 @@
 # MSP2 Active Context
 
 ## Current Focus
-- **Phase 3 Completed (UI Shells, Dual-Engine TTS & Cloud Sync Portal)**:
-  - Updated `memory-bank/systemPatterns.md` and `memory-bank/techContext.md` with the Step 5 Dual-Engine TTS & Natural Voice Optimization specification.
-  - Enhanced `js/tts-engine.js` with natural voice priority ranking (`getVoicesForLang`, `msp2_tts_voices`), `1.2x` speed option, voice selector dropdown in `renderControlBar`, and optional Cloud Neural TTS (`msp2_tts_cloud_config`) with in-memory caching.
-  - Updated `js/cloud-sync.js` pill labels (`🟢 李以諄 (Lewis) · 雲端已同步`, `🟡 本機儲存 (未連線雲端)`, `🔴 離線模式`) and Sync Now modal button.
-  - Built all modular app shells in `app/`: `dictation.html`, `flashcards.html`, `matching.html`, `quiz.html`, and `review-hub.html`.
-  - Connected `index.html` to `css/main.css`, `css/components.css`, `js/cloud-sync.js`, `js/learning-tracker.js`, and `js/app-router.js` with the Top-Bar Cloud Sync Pill and Lewis Lee's Cross-Subject Review Summary while preserving all 28 legacy lesson links.
-
-  - Added **P2 Chinese Dictation 5 (`dictation5`, 05/01/2027)** inside the modular architecture (`data/chinese/dictation5.json`, `js/dictation-rich.js`, `app/dictation.html`, `data/catalog.json`, `index.html`) covering:
-    - Lesson 10 《愛賬單》(8 words) & Lesson 11 《驕傲彩虹》(9 words) with Cantonese (`zh-HK`) & Putonghua (`zh-CN`) dual speech, 3s dictation countdown, read-along mode, and cloud-synced mastery tracking.
-    - Chunked Reading & Read-Along Shadowing Mode + Step-by-Step Dictation Mode for Lesson 11 Paragraphs 1–3 (`6`, `8`, `5` P2-friendly chunks) with `朗讀標點`, text mask toggle, and one-tap unfamiliar word chips.
-    - Interactive `🐚 賞一賞：部件「貝」` challenge tab (audio explanation + 3 tracked mini-challenges).
-
-  - Refactored `app/dictation.html` and `js/dictation-rich.js` into a strict single-section 5-tab view (`📝 第一部分：詞語`, `📖 第二部分：課文段落`, `🐚 部件「貝」挑戰`, `📊 進度與重溫`, `🔊 聲音設定`) with Card Focus Mode as the default vocab view, sub-tabs inside Parts 1–3, bottom step navigation, and `sessionStorage` tab persistence.
+- **Mobile / iPad / macOS UI/UX Overhaul, PWA "Add to Home Screen", & First-Class Supabase Cloud Sync Completed**:
+  - **Zero-Jump Dictation UX (`app/dictation.html`, `js/dictation-rich.js`, `js/app-router.js`, `css/main.css`, `css/components.css`)**:
+    - Replaced duplicate hero + topbar headers with a single compact sticky topbar (`compact` mode in `MSP2_ROUTER.renderTopbar` with `extraSlotHtml` for lesson title, `🗣️ 粵語/普通話 · speed` toggle, mastery badge `✅ X/Y`, and sync pill).
+    - Eliminated the scroll-jump bug in `js/dictation-rich.js`: replaced `scrollTopSmooth()` calls with in-place DOM updates (`updateVocabCardInPlace`) for Focus Mode, used `bar.scrollTo({ left })` for horizontal pill centering (`updatePillScroll`) so vertical `window.scrollY` never jumps, and preserved `window.scrollY` on paragraph chunk/mask/mastery actions.
+    - Added mobile-first thumb navigation (`⏮ 上一詞` / `⏭ 下一詞`), horizontal touch swipe gestures (`±54px` threshold) on the focus card, and macOS/iPad external keyboard shortcuts (`ArrowLeft`/`ArrowRight`, `Space` to speak, `H` for hint, `M` to mask) across both Vocab Focus Mode and Paragraphs Mode.
+    - Styled `.msp2-tabs`, `.msp2-subtabs`, and `.filter-scroll-row` as single-row horizontally scrollable strips on mobile (`white-space: nowrap`, `-webkit-overflow-scrolling: touch`, hidden scrollbars) with `env(safe-area-inset-top)` support.
+  - **PWA & Redesigned App Icons (`manifest.json`, `sw.js`, `assets/icons/*`, `index.html`, `app/*.html`)**:
+    - Created `assets/icons/icon.svg` and rasterized `apple-touch-icon.png` (180×180), `icon-192.png`, `icon-512.png`, and `favicon-32.png`.
+    - Added `manifest.json`, network-first `sw.js` service worker, and Apple Web App / PWA meta tags across `index.html` and all `app/*.html` shells, with automatic SW registration in `js/app-router.js`.
+  - **First-Class Supabase Cloud Sync (`js/cloud-sync.js`)**:
+    - **Default Built-In Supabase Configuration (`beijing-2026`, `shzvpgazefqomqkwvmkj`)**:
+      - `js/cloud-sync.js` now ships pre-configured with `provider: 'supabase'`, `url: 'https://shzvpgazefqomqkwvmkj.supabase.co'`, `table: 'msp2_profiles'`, and the public `sb_publishable_...` key protected by RLS.
+      - Uses `buildSupabaseHeaders(apiKey, extraHeaders)` so `sb_publishable_...` keys send only `apikey` (never `Authorization: Bearer sb_publishable_...`, which PostgREST rejects with 401), while legacy `eyJ...` JWT keys include both `apikey` and `Authorization: Bearer`.
+      - Upgraded Supabase REST sync to target `public.msp2_profiles` (`?student_id=eq.lewis-lee-p2`, `Prefer: resolution=merge-duplicates,return=representation`).
+      - Added `TABLE_MISSING` (404 / PGRST205) detection with a one-click SQL setup copy button in the Cloud Sync modal.
+      - Added `#cloud_setup=` UTF-8-safe Base64 magic pairing link generator and auto-import on page load (immediately cleared from the URL via `history.replaceState`).
 
 ## Immediate Next Steps
-1. Verify `app/dictation.html?subject=chinese&lesson=dictation5`, standard dictation lessons, and `index.html` in browser.
-2. Migrate remaining legacy HTML lessons one by one into `data/<subject>/*.json` and `data/catalog.json`, archiving verified lessons into `archive/`.
+1. Run the `public.msp2_profiles` SQL in the Supabase SQL Editor if not yet created, then test Cloud Sync & `#cloud_setup=` pairing across Mac, iPad, and iPhone.
+2. Test PWA "Add to Home Screen" on iOS/iPadOS Safari and macOS Safari/Chrome.
+3. Continue migrating remaining legacy HTML lessons into `data/<subject>/*.json` and `data/catalog.json`, archiving verified lessons into `archive/`.

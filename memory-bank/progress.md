@@ -1,17 +1,18 @@
 # MSP2 Migration Progress
 
 ## Core Architecture
-- [x] `css/main.css` & `css/components.css`
-- [x] `js/cloud-sync.js`
+- [x] `css/main.css` & `css/components.css` (incl. `env(safe-area-inset-top)` & compact sticky topbar)
+- [x] `js/cloud-sync.js` (incl. default `beijing-2026` Supabase `msp2_profiles` REST sync, `sb_publishable_` header rule, `TABLE_MISSING` SQL helper, `#cloud_setup=` magic pairing links)
 - [x] `js/tts-engine.js` (Step 5 Dual-Engine TTS & Natural Voice Optimization)
 - [x] `js/learning-tracker.js`
-- [x] `js/app-router.js`
-- [x] `app/dictation.html`
+- [x] `js/app-router.js` (incl. `compact` topbar mode & PWA service worker registration)
+- [x] `manifest.json`, `sw.js`, & `assets/icons/*` (PWA "Add to Home Screen" & redesigned icons)
+- [x] `app/dictation.html` & `js/dictation-rich.js` (Zero-jump in-place focus mode, swipe gestures, keyboard shortcuts, single-row scrollable tabs)
 - [x] `app/flashcards.html`
 - [x] `app/matching.html`
 - [x] `app/quiz.html`
 - [x] `app/review-hub.html`
-- [x] `index.html` revamp (Portal + Top-Bar Cloud Sync Pill + Lewis Lee's Cross-Subject Cloud Review Dashboard)
+- [x] `index.html` revamp (Portal + Top-Bar Cloud Sync Pill + Lewis Lee's Cross-Subject Cloud Review Dashboard + PWA meta tags)
 
 ## Subject Migration Inventory
 
