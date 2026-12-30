@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MSP2 · 互動字詞圖卡 Flashcards</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main class="container stack" style="margin-top:18px;">
+    <section id="ttsBar"></section>
+    <section id="flashShell" class="stack"></section>
+  </main>
+
+  <script src="../js/cloud-sync.js"></script>
+  <script src="../js/learning-tracker.js"></script>
+  <script src="../js/tts-engine.js"></script>
+  <script src="../js/app-router.js"></script>
+  <script>
+    (async function () {
+      const topbar = document.getElementById('topbar');
+      const ttsBar = document.getElementById('ttsBar');
+      const shell = document.getElementById('flashShell');
+      MSP2_ROUTER.renderTopBar(topbar, { title: '🃏 互動字詞圖卡', subtitle: '載入中…' });
+
+      try {
+        const { subject, lesson, data } = await MSP2_ROUTER.loadLesson();
+        const title = data.title || lesson;
+        const lang = data.lang || (subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK');
+        const cards = data.cards || data.items || [];
+        MSP2_ROUTER.renderTopBar(topbar, { title: `🃏 ${title}`, subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · 圖卡認讀` });
+
+        MSP2_TTS.renderControlBar(ttsBar, {
+          lang,
+          items: cards.map(c => ({ text: c.audioText || c.front || c.word || c.prompt || '', lang: c.lang || lang }))
+        });
+
+        if (!cards.length) {
+          shell.innerHTML = '<div class="card-panel">此課題暫未有圖卡資料。</div>';
+          return;
+        }
+
+        let idx = 0;
+        let flipped = false;
+
+        function renderCard() {
+          const c = cards[idx];
+          const front = c.front || c.word || c.prompt || '';
+          const back = c.back || c.meaning || c.pinyin || c.jyutping || c.example || '';
+          const itemKey = c.id || c.key || `C${idx + 1}`;
+          const tracked = MSP2_TRACKER.getItem(subject, lesson, itemKey);
+          const trackBase = { subject, lessonId: lesson, lessonTitle: title, itemKey, category: c.category || 'word', prompt: front, fullContext: back };
+
+          shell.innerHTML = `
+            <div class="card-panel row" style="justify-content:space-between;">
+              <span class="pill">第 ${idx + 1} / ${cards.length} 張</span>
+              <div class="progress-track" style="flex:1; max-width:300px;"><div class="progress-fill" style="width:${((idx + 1) / cards.length) * 100}%"></div></div>
+            </div>
+            <div class="flashcard-stage">
+              <div class="flashcard-box" id="cardFace">
+                ${c.emoji ? `<div style="font-size:3rem;">${c.emoji}</div>` : ''}
+                <div style="font-size:2rem; font-weight:900;">${flipped ? (back || front) : front}</div>
+                <div style="color:var(--muted); font-size:0.9rem;">${flipped ? '（點擊翻回正面）' : '（點擊翻面查看解釋 / 拼音）'}</div>
+              </div>
+            </div>
+            <div class="card-panel row" style="justify-content:space-between;">
+              <div class="row">
+                <button type="button" id="prevBtn" ${idx === 0 ? 'disabled' : ''}>⬅ 上一張</button>
+                <button type="button" class="btn-primary" id="speakBtn">🔊 朗讀</button>
+                <button type="button" id="nextBtn" ${idx === cards.length - 1 ? 'disabled' : ''}>下一張 ➡</button>
+              </div>
+              <div class="mastery-actions">
+                <button type="button" class="btn-sm btn-know ${tracked?.status === 'mastered' ? 'active' : ''}" id="knowBtn">👍 識得</button>
+                <button type="button" class="btn-sm btn-review ${tracked?.status === 'unfamiliar' ? 'active' : ''}" id="revBtn">🚩 不懂/需重溫</button>
+                <button type="button" class="btn-sm" id="noteBtn">📝 備註</button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('cardFace').addEventListener('click', () => { flipped = !flipped; renderCard(); });
+          document.getElementById('prevBtn').addEventListener('click', () => { if (idx > 0) { idx--; flipped = false; renderCard(); } });
+          document.getElementById('nextBtn').addEventListener('click', () => { if (idx < cards.length - 1) { idx++; flipped = false; renderCard(); } });
+          document.getElementById('speakBtn').addEventListener('click', () => MSP2_TTS.speak(c.audioText || front, { lang: c.lang || lang }));
+          document.getElementById('knowBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem(Object.assign({}, trackBase, { status: 'mastered' })); renderCard(); });
+          document.getElementById('revBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem(Object.assign({}, trackBase, { status: 'unfamiliar' })); renderCard(); });
+          document.getElementById('noteBtn').addEventListener('click', () => MSP2_TRACKER.openNoteModal(trackBase, renderCard));
+        }
+
+        renderCard();
+      } catch (err) {
+        MSP2_ROUTER.renderErrorFallback(shell, err);
+      }
+    })();
+  </script>
+</body>
+</html>

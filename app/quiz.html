@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MSP2 · 互動測驗 Quiz</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main class="container stack" style="margin-top:18px;">
+    <section id="quizShell" class="stack"></section>
+  </main>
+
+  <script src="../js/cloud-sync.js"></script>
+  <script src="../js/learning-tracker.js"></script>
+  <script src="../js/tts-engine.js"></script>
+  <script src="../js/app-router.js"></script>
+  <script>
+    (async function () {
+      const topbar = document.getElementById('topbar');
+      const shell = document.getElementById('quizShell');
+      MSP2_ROUTER.renderTopBar(topbar, { title: '🎯 互動測驗 Quiz', subtitle: '載入中…' });
+
+      try {
+        const { subject, lesson, data } = await MSP2_ROUTER.loadLesson();
+        const title = data.title || lesson;
+        const lang = data.lang || (subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK');
+        const questions = data.questions || data.items || [];
+        MSP2_ROUTER.renderTopBar(topbar, { title: `🎯 ${title}`, subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · 互動測驗` });
+
+        if (!questions.length) { shell.innerHTML = '<div class="card-panel">此課題暫未有測驗題目。</div>'; return; }
+
+        let idx = 0, score = 0, answered = false;
+
+        function renderQ() {
+          if (idx >= questions.length) {
+            MSP2_TRACKER.saveLessonProgress(subject, lesson, { lastScore: score, maxScore: questions.length });
+            shell.innerHTML = `
+              <div class="card-panel stack" style="text-align:center; padding:32px 20px;">
+                <div style="font-size:2.6rem;">🏆</div>
+                <h2>完成測驗！得分：${score} / ${questions.length}</h2>
+                <div class="row" style="justify-content:center;">
+                  <button type="button" class="btn-primary" id="retryBtn">🔄 再做一次</button>
+                  <a class="btn" href="review-hub.html">⭐ 前往重溫中心</a>
+                </div>
+              </div>
+            `;
+            document.getElementById('retryBtn').addEventListener('click', () => { idx = 0; score = 0; answered = false; renderQ(); });
+            return;
+          }
+
+          const q = questions[idx];
+          const prompt = q.question || q.prompt || '';
+          const options = q.options || q.choices || [];
+          const correct = q.answer;
+          const itemKey = q.id || `Q${idx + 1}`;
+          const tracked = MSP2_TRACKER.getItem(subject, lesson, itemKey);
+
+          shell.innerHTML = `
+            <div class="card-panel row" style="justify-content:space-between;">
+              <span class="pill">第 ${idx + 1} / ${questions.length} 題</span>
+              <span class="pill good">得分：${score}</span>
+            </div>
+            <div class="card-panel stack">
+              <div class="row" style="justify-content:space-between;">
+                <h2 style="font-size:1.3rem;">${prompt}</h2>
+                <button type="button" class="btn-sm" id="speakQ">🔊 讀題</button>
+              </div>
+              <div class="stack" id="optList"></div>
+              <div id="qFeedback" class="feedback-banner" hidden></div>
+              <div class="row" style="justify-content:space-between;">
+                <div class="mastery-actions">
+                  <button type="button" class="btn-sm btn-know ${tracked?.status === 'mastered' ? 'active' : ''}" id="knowBtn">👍 識得</button>
+                  <button type="button" class="btn-sm btn-review ${tracked?.status === 'unfamiliar' ? 'active' : ''}" id="revBtn">🚩 不懂/需重溫</button>
+                </div>
+                <button type="button" class="btn-primary" id="nextQBtn" hidden>下一題 ➡</button>
+              </div>
+            </div>
+          `;
+
+          const optList = document.getElementById('optList');
+          const fb = document.getElementById('qFeedback');
+          const nextBtn = document.getElementById('nextQBtn');
+
+          options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.justifyContent = 'flex-start';
+            btn.textContent = opt;
+            btn.addEventListener('click', () => {
+              if (answered) return;
+              answered = true;
+              const isOk = String(opt).trim() === String(correct).trim();
+              fb.hidden = false;
+              if (isOk) {
+                score += 1;
+                btn.classList.add('btn-success');
+                fb.className = 'feedback-banner ok';
+                fb.textContent = `✔ 答對了！${q.explanation || ''}`;
+                MSP2_TRACKER.recordCorrect({ subject, lessonId: lesson, lessonTitle: title, itemKey, prompt, category: 'concept' });
+              } else {
+                btn.classList.add('btn-danger');
+                fb.className = 'feedback-banner err';
+                fb.textContent = `✕ 正確答案是：${correct}${q.explanation ? `（${q.explanation}）` : ''}`;
+                MSP2_TRACKER.recordMistake({ subject, lessonId: lesson, lessonTitle: title, itemKey, prompt, lastWrongAttempt: opt, diagnosticReason: '測驗選錯', category: 'concept' });
+              }
+              nextBtn.hidden = false;
+            });
+            optList.appendChild(btn);
+          });
+
+          document.getElementById('speakQ').addEventListener('click', () => MSP2_TTS.speak(prompt, { lang }));
+          document.getElementById('knowBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem({ subject, lessonId: lesson, lessonTitle: title, itemKey, prompt, status: 'mastered' }); renderQ(); });
+          document.getElementById('revBtn').addEventListener('click', () => { MSP2_TRACKER.upsertItem({ subject, lessonId: lesson, lessonTitle: title, itemKey, prompt, status: 'unfamiliar' }); renderQ(); });
+          nextBtn.addEventListener('click', () => { idx += 1; answered = false; renderQ(); });
+        }
+
+        renderQ();
+      } catch (err) {
+        MSP2_ROUTER.renderErrorFallback(shell, err);
+      }
+    })();
+  </script>
+</body>
+</html>

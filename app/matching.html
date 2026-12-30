@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MSP2 · 互動配對練習 Matching</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main class="container stack" style="margin-top:18px;">
+    <section id="matchShell" class="stack"></section>
+  </main>
+
+  <script src="../js/cloud-sync.js"></script>
+  <script src="../js/learning-tracker.js"></script>
+  <script src="../js/tts-engine.js"></script>
+  <script src="../js/app-router.js"></script>
+  <script>
+    (async function () {
+      const topbar = document.getElementById('topbar');
+      const shell = document.getElementById('matchShell');
+      MSP2_ROUTER.renderTopBar(topbar, { title: '🧩 互動配對練習', subtitle: '載入中…' });
+
+      try {
+        const { subject, lesson, data } = await MSP2_ROUTER.loadLesson();
+        const title = data.title || lesson;
+        const lang = data.lang || (subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK');
+        const pairs = (data.pairs || data.items || []).map((p, i) => ({
+          id: p.id || `P${i + 1}`,
+          left: p.left || p.prompt || p.word || p.front || '',
+          right: p.right || p.answer || p.meaning || p.back || ''
+        }));
+        MSP2_ROUTER.renderTopBar(topbar, { title: `🧩 ${title}`, subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · 點擊配對練習` });
+
+        if (!pairs.length) { shell.innerHTML = '<div class="card-panel">此課題暫未有配對題目。</div>'; return; }
+
+        const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+        let leftList = shuffle(pairs);
+        let rightList = shuffle(pairs);
+        let selLeft = null;
+        const matchedIds = new Set();
+
+        function render() {
+          shell.innerHTML = `
+            <div class="card-panel row" style="justify-content:space-between;">
+              <span class="pill good">已配對：${matchedIds.size} / ${pairs.length}</span>
+              <button type="button" id="resetBtn">🔄 重新洗牌</button>
+            </div>
+            <div class="card-panel match-grid">
+              <div class="match-col" id="leftCol"></div>
+              <div class="match-col" id="rightCol"></div>
+            </div>
+          `;
+          const lCol = document.getElementById('leftCol');
+          const rCol = document.getElementById('rightCol');
+
+          leftList.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `match-tile ${matchedIds.has(item.id) ? 'matched' : ''} ${selLeft?.id === item.id ? 'selected' : ''}`;
+            btn.textContent = item.left;
+            btn.disabled = matchedIds.has(item.id);
+            btn.addEventListener('click', () => {
+              selLeft = item;
+              MSP2_TTS.speak(item.left, { lang });
+              render();
+            });
+            lCol.appendChild(btn);
+          });
+
+          rightList.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `match-tile ${matchedIds.has(item.id) ? 'matched' : ''}`;
+            btn.textContent = item.right;
+            btn.disabled = matchedIds.has(item.id);
+            btn.addEventListener('click', () => {
+              if (!selLeft) return;
+              if (selLeft.id === item.id) {
+                matchedIds.add(item.id);
+                MSP2_TRACKER.recordCorrect({ subject, lessonId: lesson, lessonTitle: title, itemKey: item.id, prompt: `${item.left} ↔ ${item.right}`, category: 'concept' });
+                selLeft = null;
+                if (matchedIds.size === pairs.length) {
+                  MSP2_TRACKER.saveLessonProgress(subject, lesson, { lastScore: pairs.length, maxScore: pairs.length });
+                }
+                render();
+              } else {
+                btn.classList.add('wrong');
+                MSP2_TRACKER.recordMistake({
+                  subject, lessonId: lesson, lessonTitle: title, itemKey: selLeft.id,
+                  prompt: `${selLeft.left} ↔ ${selLeft.right}`, lastWrongAttempt: item.right, diagnosticReason: '配對錯誤', category: 'concept'
+                });
+                setTimeout(() => { btn.classList.remove('wrong'); selLeft = null; render(); }, 500);
+              }
+            });
+            rCol.appendChild(btn);
+          });
+
+          document.getElementById('resetBtn').addEventListener('click', () => {
+            matchedIds.clear(); selLeft = null; leftList = shuffle(pairs); rightList = shuffle(pairs); render();
+          });
+        }
+        render();
+      } catch (err) {
+        MSP2_ROUTER.renderErrorFallback(shell, err);
+      }
+    })();
+  </script>
+</body>
+</html>

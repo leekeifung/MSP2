@@ -1,13 +1,17 @@
 /**
- * MSP2 Unified Web Speech API Engine
- * - iPadOS Safari voice-unlocking & delayed voice loading support
- * - Cantonese (zh-HK), Putonghua (zh-CN), English (en-GB)
+ * MSP2 Dual-Engine TTS & Natural Voice Optimization
+ * - Engine 1 (Default): Web Speech API with iPadOS Safari voice-unlocking,
+ *   natural voice priority ranking (Enhanced/Premium/Natural/Siri), and per-language override
+ * - Engine 2 (Optional): Client-configured Cloud Neural TTS with in-memory Audio caching
+ * - Supports zh-HK (Cantonese), zh-CN (Putonghua), en-GB (English)
  * - Adjustable speed (0.2x - 1.2x), 3-second pause countdown, and punctuation reading
  */
 (function (global) {
   'use strict';
 
-  const SPEEDS = [0.2, 0.3, 0.5, 0.6, 0.8, 1.0];
+  const SPEEDS = [0.2, 0.3, 0.5, 0.6, 0.8, 1.0, 1.2];
+  const VOICE_PREF_KEY = 'msp2_tts_voices';
+  const TTS_CLOUD_KEY = 'msp2_tts_cloud_config';
 
   const PUNCT_MAP_ZH = {
     '，': '逗號', ',': '逗號',
@@ -38,8 +42,20 @@
   let cachedVoices = [];
   let unlocked = false;
   let activeQueueTimer = null;
+  let activeAudio = null;
+  const audioCache = new Map();
   let currentRate = 0.8;
   let readPunctuation = false;
+
+  function safeParse(str, fb) { try { return str ? JSON.parse(str) : fb; } catch (_) { return fb; } }
+  function getVoicePrefs() { return safeParse(localStorage.getItem(VOICE_PREF_KEY), {}); }
+  function setVoicePref(lang, voiceURI) {
+    const prefs = getVoicePrefs();
+    if (voiceURI) prefs[lang] = voiceURI;
+    else delete prefs[lang];
+    localStorage.setItem(VOICE_PREF_KEY, JSON.stringify(prefs));
+  }
+  function getCloudTtsConfig() { return safeParse(localStorage.getItem(TTS_CLOUD_KEY), { endpoint: '', apiKey: '' }); }
 
   function loadVoices() {
     if (!('speechSynthesis' in global)) return [];
@@ -68,31 +84,45 @@
     } catch (_) {}
   }
 
+  function scoreVoice(voice, targetLang) {
+    const vLang = (voice.lang || '').toLowerCase().replace('_', '-');
+    const norm = (targetLang || 'en-GB').toLowerCase().replace('_', '-');
+    const name = (voice.name || '').toLowerCase();
+    let score = 0;
+
+    if (vLang === norm) score += 50;
+    else if (norm === 'zh-hk' && /zh-hk|yue/.test(vLang)) score += 45;
+    else if (norm === 'zh-cn' && /zh-cn|cmn/.test(vLang)) score += 45;
+    else if (vLang.startsWith(norm.split('-')[0])) score += 20;
+    else return -1;
+
+    if (/enhanced|premium|natural|online|siri|neural/.test(name)) score += 30;
+    if (norm === 'zh-hk' && /sin-ji|sinji|cantonese|hong kong/.test(name)) score += 25;
+    if (norm === 'zh-cn' && /ting-ting|tingting|mei-jia|mandarin|putonghua/.test(name)) score += 25;
+    if (norm.startsWith('en') && /daniel|serena|arthur|libby|sonia|ryan|samantha/.test(name)) score += 20;
+    if (voice.localService) score += 5;
+    return score;
+  }
+
+  function getVoicesForLang(lang) {
+    const voices = cachedVoices.length ? cachedVoices : loadVoices();
+    return voices
+      .map(v => ({ voice: v, score: scoreVoice(v, lang) }))
+      .filter(x => x.score >= 0)
+      .sort((a, b) => b.score - a.score)
+      .map(x => x.voice);
+  }
+
   function pickVoice(lang) {
     const voices = cachedVoices.length ? cachedVoices : loadVoices();
     if (!voices.length) return null;
-    const norm = (lang || 'en-GB').toLowerCase();
-    // Exact match first
-    let found = voices.find(v => v.lang.toLowerCase() === norm);
-    if (found) return found;
-    // Language prefix match (e.g., zh-HK -> zh_HK or zh)
-    const prefix = norm.split('-')[0];
-    if (norm === 'zh-hk') {
-      found = voices.find(v => /zh[-_]hk|yue/i.test(v.lang)) ||
-              voices.find(v => /sin-ji|ting-ting|cantonese|hong kong/i.test(v.name));
-      if (found) return found;
+    const prefUri = getVoicePrefs()[lang];
+    if (prefUri) {
+      const matched = voices.find(v => v.voiceURI === prefUri || v.name === prefUri);
+      if (matched) return matched;
     }
-    if (norm === 'zh-cn') {
-      found = voices.find(v => /zh[-_]cn|cmn/i.test(v.lang)) ||
-              voices.find(v => /ting-ting|mandarin|putonghua/i.test(v.name));
-      if (found) return found;
-    }
-    if (norm.startsWith('en')) {
-      found = voices.find(v => /en[-_]gb/i.test(v.lang)) ||
-              voices.find(v => /^en/i.test(v.lang));
-      if (found) return found;
-    }
-    return voices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
+    const ranked = getVoicesForLang(lang);
+    return ranked[0] || voices.find(v => v.lang.toLowerCase().startsWith((lang || 'en').split('-')[0].toLowerCase())) || null;
   }
 
   function expandPunctuation(text, lang) {
@@ -113,28 +143,62 @@
 
   function stop() {
     if (activeQueueTimer) { clearTimeout(activeQueueTimer); activeQueueTimer = null; }
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+      activeAudio = null;
+    }
     if ('speechSynthesis' in global) {
       global.speechSynthesis.cancel();
     }
   }
 
-  function speak(text, options) {
-    return new Promise((resolve) => {
-      if (!('speechSynthesis' in global) || !text) {
-        resolve(false);
-        return;
+  async function tryCloudNeuralSpeak(spokenText, lang, rate) {
+    const cfg = getCloudTtsConfig();
+    if (!cfg || !cfg.endpoint || (typeof navigator !== 'undefined' && !navigator.onLine)) return false;
+    const cacheKey = `${lang}:${rate}:${spokenText}`;
+    try {
+      let blobUrl = audioCache.get(cacheKey);
+      if (!blobUrl) {
+        const res = await fetch(cfg.endpoint, {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
+          body: JSON.stringify({ text: spokenText, lang, rate })
+        });
+        if (!res.ok) return false;
+        const blob = await res.blob();
+        blobUrl = URL.createObjectURL(blob);
+        audioCache.set(cacheKey, blobUrl);
       }
-      unlock();
+      return await new Promise((resolve) => {
+        const audio = new Audio(blobUrl);
+        activeAudio = audio;
+        audio.onended = () => { activeAudio = null; resolve(true); };
+        audio.onerror = () => { activeAudio = null; resolve(false); };
+        audio.play().catch(() => { activeAudio = null; resolve(false); });
+      });
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function speak(text, options) {
+    return new Promise(async (resolve) => {
+      if (!text) { resolve(false); return; }
       const opts = options || {};
       const lang = opts.lang || 'en-GB';
       const rate = typeof opts.rate === 'number' ? opts.rate : currentRate;
       const shouldReadPunct = typeof opts.readPunctuation === 'boolean' ? opts.readPunctuation : readPunctuation;
+      const spokenText = shouldReadPunct ? expandPunctuation(text, lang) : String(text);
 
-      if (!opts.keepQueue) {
-        global.speechSynthesis.cancel();
+      if (!opts.keepQueue) stop();
+
+      if (opts.preferCloud !== false) {
+        const cloudOk = await tryCloudNeuralSpeak(spokenText, lang, rate);
+        if (cloudOk) { resolve(true); return; }
       }
 
-      const spokenText = shouldReadPunct ? expandPunctuation(text, lang) : String(text);
+      if (!('speechSynthesis' in global)) { resolve(false); return; }
+      unlock();
       const utter = new SpeechSynthesisUtterance(spokenText);
       utter.lang = lang;
       utter.rate = Math.max(0.2, Math.min(1.5, rate));
@@ -142,10 +206,6 @@
       const voice = pickVoice(lang);
       if (voice) utter.voice = voice;
 
-      utter.onend = () => resolve(true);
-      utter.onerror = () => resolve(false);
-
-      // Safari safety timeout in case onend never fires
       const safetyMs = Math.max(4000, spokenText.length * 450);
       const timer = setTimeout(() => resolve(true), safetyMs);
       utter.onend = () => { clearTimeout(timer); resolve(true); };
@@ -203,6 +263,9 @@
     const defaultLang = cfg.lang || 'en-GB';
     let token = null;
 
+    const voices = getVoicesForLang(defaultLang);
+    const selectedUri = getVoicePrefs()[defaultLang] || '';
+
     container.className = 'tts-bar';
     container.innerHTML = `
       <div class="tts-bar-row">
@@ -214,14 +277,25 @@
         </label>
         <span class="tts-countdown-badge" data-tts-countdown hidden>⏳ 3s</span>
       </div>
-      <div class="tts-speed-group">
-        <span class="tts-speed-label">語速 Speed:</span>
-        ${SPEEDS.map(s => `<button type="button" class="tts-speed-btn ${s === currentRate ? 'active' : ''}" data-rate="${s}">${s.toFixed(1)}x</button>`).join('')}
+      <div class="tts-bar-row">
+        <div class="tts-speed-group">
+          <span class="tts-speed-label">語速 Speed:</span>
+          ${SPEEDS.map(s => `<button type="button" class="tts-speed-btn ${s === currentRate ? 'active' : ''}" data-rate="${s}">${s.toFixed(1)}x</button>`).join('')}
+        </div>
+        <div class="row" style="margin-left:auto;">
+          <label class="tts-speed-label" for="msp2VoiceSel">🎙️ 語音:</label>
+          <select id="msp2VoiceSel" data-tts-voice style="width:auto; min-width:150px; max-width:230px;">
+            <option value="">✨ 自動最佳語音</option>
+            ${voices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === selectedUri ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('')}
+          </select>
+        </div>
       </div>
     `;
 
     const countdownEl = container.querySelector('[data-tts-countdown]');
     const punctEl = container.querySelector('[data-tts-punct]');
+    const voiceEl = container.querySelector('[data-tts-voice]');
+    if (voiceEl) voiceEl.addEventListener('change', () => setVoicePref(defaultLang, voiceEl.value));
 
     punctEl.addEventListener('change', () => {
       readPunctuation = punctEl.checked;
@@ -277,6 +351,8 @@
     speakSequence,
     stop,
     renderControlBar,
+    getVoicesForLang,
+    setVoicePref,
     setRate(r) { currentRate = Math.max(0.2, Math.min(1.5, Number(r) || 0.8)); },
     getRate() { return currentRate; },
     setReadPunctuation(v) { readPunctuation = Boolean(v); },

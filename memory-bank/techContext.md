@@ -3,10 +3,13 @@
 ## Core Stack
 - **Frontend**: Vanilla HTML5, CSS3, ES6+ JavaScript (no build step required; static hosting compatible with GitHub Pages).
 - **Typography**: System UI fonts + Google Fonts (`Noto Sans TC`, `Fredoka One` where used).
-- **Speech Synthesis**: Browser Web Speech API (`window.speechSynthesis`) targeting:
-  - `en-GB` (English)
-  - `zh-HK` (Cantonese)
-  - `zh-CN` (Putonghua / Mandarin)
+- **Speech Synthesis (Step 5 Dual-Engine TTS & Natural Voice Optimization)**:
+  - **Engine 1 (Default, Zero-Config)**: Enhanced Browser Web Speech API (`window.speechSynthesis`) targeting:
+    - `en-GB` (English)
+    - `zh-HK` (Cantonese)
+    - `zh-CN` (Putonghua / Mandarin)
+  - **Natural Voice Priority Selector**: Automatically ranks available system voices, preferring Apple Enhanced / Premium / Siri voices on iPadOS/macOS (e.g., `Sin-ji`, `Ting-Ting`, `Mei-Jia`, `Daniel`, `Serena`), Microsoft Natural/Online voices on Edge, and Google Natural voices on Chrome, with manual per-language voice override saved in `localStorage` (`msp2_tts_voices`).
+  - **Engine 2 (Optional Cloud Neural TTS)**: Configurable REST fallback (Azure Speech / Google Cloud TTS / OpenAI TTS) stored client-side in `localStorage` (`msp2_tts_cloud_config`) with in-memory audio caching for zero-lag iPad replay.
 - **Persistence & Sync**:
   - Cloud Sync backend (Firebase or Supabase) + `localStorage` fallback for offline/instant persistence.
 - **Target Browser**: iPadOS Safari (primary) and modern desktop browsers (Chrome, Safari, Edge).

@@ -111,11 +111,11 @@
     const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
     const effective = !isOnline ? 'offline' : syncState;
     const labelMap = {
-      local: 'Lewis Lee · 本機離線儲存',
-      synced: `Lewis Lee · 雲端已同步 (${cfg.provider})`,
-      syncing: 'Lewis Lee · 同步中…',
-      offline: 'Lewis Lee · 離線模式',
-      error: 'Lewis Lee · 同步失敗'
+      local: '🟡 本機儲存 (未連線雲端)',
+      synced: `🟢 李以諄 (Lewis) · 雲端已同步`,
+      syncing: '🔄 同步中…',
+      offline: '🔴 離線模式',
+      error: '🔴 離線 / 同步失敗'
     };
     document.querySelectorAll('[data-msp2-sync-pill]').forEach(el => {
       el.dataset.state = effective;
@@ -305,7 +305,7 @@
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn-primary" data-save-sync>💾 儲存並立即同步 (Sync Now)</button>
+          <button type="button" class="btn-primary" data-save-sync>🔄 立即同步 (Sync Now)</button>
           <button type="button" data-export-json>⬇ 匯出 JSON</button>
           <button type="button" data-export-csv>📊 匯出 CSV</button>
           <label class="btn" style="cursor:pointer;">

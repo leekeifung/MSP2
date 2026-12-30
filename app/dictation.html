@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MSP2 · 互動默書與聽寫練習</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main class="container stack" style="margin-top:18px;">
+    <section id="ttsBar"></section>
+    <section id="lessonShell" class="stack"></section>
+  </main>
+
+  <script src="../js/cloud-sync.js"></script>
+  <script src="../js/learning-tracker.js"></script>
+  <script src="../js/tts-engine.js"></script>
+  <script src="../js/app-router.js"></script>
+  <script>
+    (async function () {
+      const topbar = document.getElementById('topbar');
+      const ttsBar = document.getElementById('ttsBar');
+      const shell = document.getElementById('lessonShell');
+      MSP2_ROUTER.renderTopBar(topbar, { title: '✍️ 互動默書練習', subtitle: '載入中…' });
+
+      try {
+        const { subject, lesson, data } = await MSP2_ROUTER.loadLesson();
+        const title = data.title || lesson;
+        const lang = data.lang || (subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK');
+        const items = data.items || data.questions || data.sentences || [];
+        MSP2_ROUTER.renderTopBar(topbar, { title: `✍️ ${title}`, subtitle: `${MSP2_TRACKER.SUBJECTS[subject]?.name || subject} · 互動默書` });
+
+        const ttsItems = items.map((it, idx) => ({
+          text: it.audioText || it.prompt || it.sentence || it.word || it.text || '',
+          lang: it.lang || lang,
+          idx
+        }));
+
+        MSP2_TTS.renderControlBar(ttsBar, {
+          lang,
+          items: ttsItems,
+          onItemStart: (idx) => {
+            document.querySelectorAll('[data-dict-card]').forEach(c => c.style.borderColor = '');
+            const active = document.querySelector(`[data-dict-card="${idx}"]`);
+            if (active) { active.style.borderColor = 'var(--primary)'; active.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          }
+        });
+
+        if (!items.length) {
+          shell.innerHTML = '<div class="card-panel">此課題暫未有默書題目。</div>';
+          return;
+        }
+
+        const answers = {};
+        shell.innerHTML = `
+          <div class="card-panel row" style="justify-content:space-between;">
+            <div><strong>共 ${items.length} 題</strong> · 可按「🔊 讀」單題朗讀，或使用上方順序朗讀</div>
+            <div class="row">
+              <button type="button" class="btn-primary" id="checkAllBtn">✅ 核對全部答案</button>
+              <button type="button" id="toggleRevealBtn">👁 顯示 / 隱藏全部答案</button>
+            </div>
+          </div>
+          <div id="scoreBanner" class="feedback-banner" hidden></div>
+          <div id="cardsList" class="stack"></div>
+        `;
+
+        const listEl = document.getElementById('cardsList');
+        items.forEach((it, idx) => {
+          const promptText = it.audioText || it.prompt || it.sentence || it.word || it.text || '';
+          const itemKey = it.id || it.key || `Q${idx + 1}`;
+          const tracked = MSP2_TRACKER.getItem(subject, lesson, itemKey);
+          const card = document.createElement('article');
+          card.className = 'card-panel stack';
+          card.dataset.dictCard = String(idx);
+          card.innerHTML = `
+            <div class="row" style="justify-content:space-between;">
+              <span class="pill">第 ${idx + 1} 題</span>
+              <div class="row">
+                <button type="button" class="btn-sm" data-speak-one>🔊 讀一次</button>
+                <button type="button" class="btn-sm" data-reveal-one>👁 睇答案</button>
+              </div>
+            </div>
+            ${it.hint ? `<div style="color:var(--muted); font-size:0.92rem;">💡 提示：${it.hint}</div>` : ''}
+            <input type="text" data-answer-input placeholder="請在此輸入答案…" value="">
+            <div data-answer-box hidden class="feedback-banner">答案：${promptText}</div>
+            <div class="mastery-actions">
+              <button type="button" class="btn-sm btn-know ${tracked?.status === 'mastered' ? 'active' : ''}" data-mark-know>👍 識得</button>
+              <button type="button" class="btn-sm btn-review ${tracked?.status === 'unfamiliar' ? 'active' : ''}" data-mark-review>🚩 不懂/需重溫</button>
+              <button type="button" class="btn-sm" data-add-note>📝 備註</button>
+            </div>
+            <div class="chip-group" data-chips-wrap></div>
+          `;
+
+          const inp = card.querySelector('[data-answer-input]');
+          const ansBox = card.querySelector('[data-answer-box]');
+          const knowBtn = card.querySelector('[data-mark-know]');
+          const revBtn = card.querySelector('[data-mark-review]');
+          const chipsWrap = card.querySelector('[data-chips-wrap]');
+
+          inp.addEventListener('input', () => { answers[idx] = inp.value; });
+          card.querySelector('[data-speak-one]').addEventListener('click', () => MSP2_TTS.speak(promptText, { lang: it.lang || lang }));
+          card.querySelector('[data-reveal-one]').addEventListener('click', () => { ansBox.hidden = !ansBox.hidden; });
+
+          const trackBase = {
+            subject, lessonId: lesson, lessonTitle: title, itemKey,
+            category: it.category || 'sentence', prompt: promptText,
+            fullContext: it.fullContext || promptText, conceptTag: it.conceptTag || ''
+          };
+          const syncBtns = (st) => {
+            knowBtn.classList.toggle('active', st === 'mastered');
+            revBtn.classList.toggle('active', st === 'unfamiliar');
+          };
+          knowBtn.addEventListener('click', () => syncBtns(MSP2_TRACKER.upsertItem(Object.assign({}, trackBase, { status: 'mastered' }))?.status));
+          revBtn.addEventListener('click', () => syncBtns(MSP2_TRACKER.upsertItem(Object.assign({}, trackBase, { status: 'unfamiliar' }))?.status));
+          card.querySelector('[data-add-note]').addEventListener('click', () => MSP2_TRACKER.openNoteModal(trackBase, (u) => syncBtns(u?.status)));
+
+          (it.chips || it.keywords || []).forEach((ch) => {
+            const label = typeof ch === 'string' ? ch : (ch.label || ch.word || ch.key);
+            const key = typeof ch === 'string' ? ch : (ch.key || label);
+            MSP2_TRACKER.renderChip(chipsWrap, {
+              subject, lessonId: lesson, lessonTitle: title,
+              itemKey: `${itemKey}:${key}`, label, prompt: label,
+              fullContext: promptText, category: 'word'
+            });
+          });
+          listEl.appendChild(card);
+        });
+
+        let allShown = false;
+        document.getElementById('toggleRevealBtn').addEventListener('click', () => {
+          allShown = !allShown;
+          document.querySelectorAll('[data-answer-box]').forEach(b => { b.hidden = !allShown; });
+        });
+
+        document.getElementById('checkAllBtn').addEventListener('click', () => {
+          let score = 0;
+          items.forEach((it, idx) => {
+            const expected = String(it.audioText || it.prompt || it.sentence || it.word || it.text || '').trim();
+            const actual = String(answers[idx] || '').trim();
+            const card = document.querySelector(`[data-dict-card="${idx}"]`);
+            const ansBox = card.querySelector('[data-answer-box]');
+            ansBox.hidden = false;
+            const itemKey = it.id || it.key || `Q${idx + 1}`;
+            if (actual.toLowerCase() === expected.toLowerCase()) {
+              score += 1;
+              ansBox.className = 'feedback-banner ok';
+              ansBox.textContent = `✔ 正確！${expected}`;
+              MSP2_TRACKER.recordCorrect({ subject, lessonId: lesson, lessonTitle: title, itemKey, prompt: expected });
+            } else {
+              ansBox.className = 'feedback-banner err';
+              ansBox.textContent = `✕ 正確答案：${expected}`;
+              MSP2_TRACKER.recordMistake({
+                subject, lessonId: lesson, lessonTitle: title, itemKey,
+                prompt: expected, lastWrongAttempt: actual, diagnosticReason: actual ? '默書輸入有誤' : '未作答'
+              });
+            }
+          });
+          MSP2_TRACKER.saveLessonProgress(subject, lesson, { lastScore: score, maxScore: items.length, savedAnswers: answers });
+          const banner = document.getElementById('scoreBanner');
+          banner.hidden = false;
+          banner.className = `feedback-banner ${score === items.length ? 'ok' : 'warn'}`;
+          banner.textContent = `🎯 本次得分：${score} / ${items.length}（錯題已自動記錄至重溫中心）`;
+        });
+      } catch (err) {
+        MSP2_ROUTER.renderErrorFallback(shell, err);
+      }
+    })();
+  </script>
+</body>
+</html>

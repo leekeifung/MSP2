@@ -1,11 +1,13 @@
 # MSP2 Active Context
 
 ## Current Focus
-- **Step 6 Completed (Phase 2 Core CSS + JS Engines)**:
-  - Scaffolded modular directories (`css/`, `js/`, `app/`, `data/{chinese,english,putonghua,math,humanities,science,christian}/`, `archive/`).
-  - Implemented `css/main.css` and `css/components.css` (iPad-first `viewport-fit=cover`, `44px` tap targets, top-bar & Cloud Sync pill, Cloud Settings modal, TTS control bar, One-Tap Word/Concept Chips).
-  - Implemented `js/cloud-sync.js`, `js/learning-tracker.js`, `js/tts-engine.js`, and `js/app-router.js`.
+- **Phase 3 Completed (UI Shells, Dual-Engine TTS & Cloud Sync Portal)**:
+  - Updated `memory-bank/systemPatterns.md` and `memory-bank/techContext.md` with the Step 5 Dual-Engine TTS & Natural Voice Optimization specification.
+  - Enhanced `js/tts-engine.js` with natural voice priority ranking (`getVoicesForLang`, `msp2_tts_voices`), `1.2x` speed option, voice selector dropdown in `renderControlBar`, and optional Cloud Neural TTS (`msp2_tts_cloud_config`) with in-memory caching.
+  - Updated `js/cloud-sync.js` pill labels (`🟢 李以諄 (Lewis) · 雲端已同步`, `🟡 本機儲存 (未連線雲端)`, `🔴 離線模式`) and Sync Now modal button.
+  - Built all modular app shells in `app/`: `dictation.html`, `flashcards.html`, `matching.html`, `quiz.html`, and `review-hub.html`.
+  - Connected `index.html` to `css/main.css`, `css/components.css`, `js/cloud-sync.js`, `js/learning-tracker.js`, and `js/app-router.js` with the Top-Bar Cloud Sync Pill and Lewis Lee's Cross-Subject Review Summary while preserving all 28 legacy lesson links.
 
 ## Immediate Next Steps
-1. **Phase 3 (`app/*.html` shells)**: Build `app/dictation.html`, `app/flashcards.html`, `app/matching.html`, `app/quiz.html`, and `app/review-hub.html` wired to the new Phase 2 CSS & JS engines.
-2. **Portal Revamp (`index.html`)**: Connect `index.html` to `MSP2_CLOUD`, `MSP2_TRACKER`, and `MSP2_ROUTER` with Lewis Lee's Cross-Subject Cloud Review Dashboard.
+1. Verify `index.html`, Cloud Sync Modal, and `app/*.html` shells in browser.
+2. Migrate legacy HTML lessons one by one into `data/<subject>/*.json` and `data/catalog.json`, archiving verified lessons into `archive/`.

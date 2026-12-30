@@ -3,15 +3,15 @@
 ## Core Architecture
 - [x] `css/main.css` & `css/components.css`
 - [x] `js/cloud-sync.js`
-- [x] `js/tts-engine.js`
+- [x] `js/tts-engine.js` (Step 5 Dual-Engine TTS & Natural Voice Optimization)
 - [x] `js/learning-tracker.js`
 - [x] `js/app-router.js`
-- [ ] `app/dictation.html`
-- [ ] `app/flashcards.html`
-- [ ] `app/matching.html`
-- [ ] `app/quiz.html`
-- [ ] `app/review-hub.html`
-- [ ] `index.html` revamp (Portal + Lewis Lee's Cross-Subject Cloud Review Dashboard)
+- [x] `app/dictation.html`
+- [x] `app/flashcards.html`
+- [x] `app/matching.html`
+- [x] `app/quiz.html`
+- [x] `app/review-hub.html`
+- [x] `index.html` revamp (Portal + Top-Bar Cloud Sync Pill + Lewis Lee's Cross-Subject Cloud Review Dashboard)
 
 ## Subject Migration Inventory
 

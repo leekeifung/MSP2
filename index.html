@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <!-- Source: https://github.com/leekeifung/MSP2/blob/main/index.html -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>MSP2 · Method School 小二學習平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/components.css">
 <style>
   :root {
     --bg: #f4f6fb;
@@ -198,13 +200,30 @@
 
 <!-- ══════ HEADER ══════ -->
 <header>
+  <div style="display:flex; justify-content:flex-end; max-width:960px; margin:0 auto 12px;">
+    <span id="hubSyncSlot"></span>
+  </div>
   <h1>📚 MSP2 學習平台</h1>
-  <p>Method School · 小學二年級</p>
+  <p>Method School · 小學二年級 · 李以諄 (Lewis Lee)</p>
   <span class="badge">🏫 Primary 2 — Interactive Learning Hub</span>
 </header>
 
 <!-- ══════ MAIN ══════ -->
 <main>
+  <!-- Lewis Lee Cross-Subject Cloud Review Summary -->
+  <section class="card-panel stack" style="margin-bottom:18px;" id="hubReviewDash">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 style="font-size:1.15rem;">⭐ 李以諄 (Lewis) 跨科重溫儀表板</h2>
+        <div style="font-size:0.85rem; color:var(--muted);" id="hubReviewSub">自動記錄默書與測驗錯題，支援 Mac / iPad 雲端同步</div>
+      </div>
+      <div class="row">
+        <a class="btn btn-primary btn-sm" href="app/review-hub.html">🔍 開啟跨科重溫中心</a>
+      </div>
+    </div>
+    <div class="msp2-stats-grid" id="hubStatsGrid"></div>
+  </section>
+
   <div class="search-wrap">
     <span class="s-icon">🔍</span>
     <input type="text" id="search" placeholder="搜尋課題 Search lessons…" autocomplete="off">
@@ -278,27 +297,6 @@
               <span class="link-icon">🚂</span>
               第13課 · 小火車（含標點朗讀 · iPad 強化）
               <span class="tag tag-new">最新</span>
-            </a>
-          </li>
-          <li data-keywords="小火車 第十三課 標點朗讀">
-            <a href="chinese/L13-小火車-V3.html">
-              <span class="link-icon">🚂</span>
-              第13課 · 小火車（含標點朗讀）
-              <span class="tag tag-v">V3</span>
-            </a>
-          </li>
-          <li data-keywords="小火車 第十三課 iPad 語音">
-            <a href="chinese/L13-小火車-V2.html">
-              <span class="link-icon">🚂</span>
-              第13課 · 小火車（改良語音 iPad）
-              <span class="tag tag-v">V2</span>
-            </a>
-          </li>
-          <li data-keywords="小火車 第十三課 原版">
-            <a href="chinese/L13-小火車.html">
-              <span class="link-icon">🚂</span>
-              第13課 · 小火車（原版）
-              <span class="tag tag-v">V1</span>
             </a>
           </li>
         </ul>
@@ -383,12 +381,6 @@
             <a href="english/Dictation4-PartB.html">
               <span class="link-icon">🗣️</span>
               Dictation 4 · Fruit — Vocab &amp; Sentences (Listen)
-            </a>
-          </li>
-          <li data-keywords="fruit vocabulary listen">
-            <a href="english/Dictation4-vocab.html">
-              <span class="link-icon">🍎</span>
-              Dictation 4 · Fruit — Vocabulary (Listen)
             </a>
           </li>
         </ul>
@@ -520,7 +512,31 @@
 </footer>
 
 <!-- ══════ JS ══════ -->
+<script src="js/cloud-sync.js"></script>
+<script src="js/learning-tracker.js"></script>
+<script src="js/app-router.js"></script>
 <script>
+/* Render Cloud Sync Pill & Cross-Subject Review Summary */
+(function () {
+  const syncSlot = document.getElementById('hubSyncSlot');
+  if (window.MSP2_CLOUD && syncSlot) {
+    window.MSP2_CLOUD.renderSyncPill(syncSlot);
+  }
+  function renderHubStats() {
+    const grid = document.getElementById('hubStatsGrid');
+    if (!grid || !window.MSP2_TRACKER) return;
+    const stats = window.MSP2_TRACKER.getStats();
+    grid.innerHTML = `
+      <div class="msp2-stat-card"><span class="msp2-stat-num">${stats.totalTracked}</span><span class="msp2-stat-label">總追蹤字詞/概念</span></div>
+      <div class="msp2-stat-card"><span class="msp2-stat-num" style="color:var(--red);">${stats.unfamiliarCount}</span><span class="msp2-stat-label">🚩 不懂 / 需重溫</span></div>
+      <div class="msp2-stat-card"><span class="msp2-stat-num" style="color:var(--blue);">${stats.practicingCount}</span><span class="msp2-stat-label">🔄 溫習中</span></div>
+      <div class="msp2-stat-card"><span class="msp2-stat-num" style="color:var(--green);">${stats.masteredCount}</span><span class="msp2-stat-label">✅ 已掌握</span></div>
+    `;
+  }
+  if (window.MSP2_CLOUD) window.MSP2_CLOUD.onUpdate(renderHubStats);
+  renderHubStats();
+})();
+
 /* Toggle card open/close */
 function toggleCard(headerEl) {
   headerEl.closest('.card').classList.toggle('open');

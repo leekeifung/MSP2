@@ -97,3 +97,11 @@ Since the site is hosted on static GitHub Pages (`leekeifung.github.io/MSP2/`):
    - **Smart Conflict Resolution**: Merge `items` dictionaries by comparing `lastReviewedAt` timestamps per item ID so practicing on the iPad never overwrites a note added on the PC.
 3. **Client-Side Secret Isolation**:
    - Cloud Database URL, API Key, and/or Secret PIN are stored in browser `localStorage` key `msp2_cloud_config` so secrets are **never** committed to the public GitHub repository.
+
+## Step 5: Dual-Engine TTS & Natural Voice Optimization (`js/tts-engine.js`)
+1. **Engine 1 — Smart Web Speech API (Default)**:
+   - Unlocks `speechSynthesis` on first user tap for iPadOS Safari compatibility.
+   - Ranks voices per language (`zh-HK`, `zh-CN`, `en-GB`) by naturalness: Enhanced/Premium/Natural/Siri voices > exact locale match > language prefix match.
+   - Persists user-selected preferred voice URI per language in `localStorage` (`msp2_tts_voices`) and supports speed presets (`0.2x`–`1.2x`, default `0.8x`), 3-second dictation pause countdown, and punctuation reading (`朗讀標點`).
+2. **Engine 2 — Optional Cloud Neural TTS**:
+   - Optional client-configured Cloud Neural TTS endpoint (`msp2_tts_cloud_config` in `localStorage`) with in-memory `Audio` blob caching for instant replay and automatic fallback to Engine 1 when offline.

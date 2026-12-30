@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MSP2 · 李以諄 (Lewis Lee) 跨科重溫中心</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <main class="container stack" style="margin-top:18px;">
+    <section class="msp2-stats-grid" id="statsGrid"></section>
+
+    <section class="card-panel row" style="justify-content:space-between;">
+      <div class="row">
+        <select id="subjectFilter" style="width:auto; min-width:160px;">
+          <option value="all">📚 全部科目 (All Subjects)</option>
+        </select>
+        <select id="statusFilter" style="width:auto; min-width:160px;">
+          <option value="all">🔎 全部狀態 (All Statuses)</option>
+          <option value="unfamiliar" selected>🚩 不懂 / 需重溫</option>
+          <option value="practicing">🔄 溫習中</option>
+          <option value="mastered">✅ 已掌握</option>
+        </select>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-primary" id="playAllWeakBtn">🔊 順序朗讀</button>
+        <button type="button" id="refreshBtn">🔄 重新整理</button>
+      </div>
+    </section>
+
+    <section id="itemsList" class="stack"></section>
+  </main>
+
+  <script src="../js/cloud-sync.js"></script>
+  <script src="../js/learning-tracker.js"></script>
+  <script src="../js/tts-engine.js"></script>
+  <script src="../js/app-router.js"></script>
+  <script>
+    (function () {
+      const topbar = document.getElementById('topbar');
+      const statsGrid = document.getElementById('statsGrid');
+      const subjectFilter = document.getElementById('subjectFilter');
+      const statusFilter = document.getElementById('statusFilter');
+      const itemsList = document.getElementById('itemsList');
+
+      MSP2_ROUTER.renderTopBar(topbar, {
+        title: '⭐ 跨科錯題與重溫中心',
+        subtitle: '李以諄 (Lewis Lee) · Cross-Subject Review Hub'
+      });
+
+      Object.values(MSP2_TRACKER.SUBJECTS).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.icon} ${s.name}`;
+        subjectFilter.appendChild(opt);
+      });
+
+      function guessLang(subject) {
+        return subject === 'english' ? 'en-GB' : subject === 'putonghua' ? 'zh-CN' : 'zh-HK';
+      }
+
+      function render() {
+        const stats = MSP2_TRACKER.getStats();
+        statsGrid.innerHTML = `
+          <div class="msp2-stat-card"><span class="msp2-stat-num">${stats.totalTracked}</span><span class="msp2-stat-label">總追蹤項目</span></div>
+          <div class="msp2-stat-card"><span class="msp2-stat-num" style="color:var(--red);">${stats.unfamiliarCount}</span><span class="msp2-stat-label">🚩 不懂 / 需重溫</span></div>
+          <div class="msp2-stat-card"><span class="msp2-stat-num" style="color:var(--blue);">${stats.practicingCount}</span><span class="msp2-stat-label">🔄 溫習中</span></div>
+          <div class="msp2-stat-card"><span class="msp2-stat-num" style="color:var(--green);">${stats.masteredCount}</span><span class="msp2-stat-label">✅ 已掌握</span></div>
+        `;
+        const items = MSP2_TRACKER.getAllItems({ subject: subjectFilter.value, status: statusFilter.value });
+        if (!items.length) {
+          itemsList.innerHTML = `<div class="card-panel" style="text-align:center; padding:32px 20px;">🎉 暫時沒有符合條件的重溫項目！</div>`;
+          return;
+        }
+        itemsList.innerHTML = '';
+        items.forEach(renderCard);
+      }
+
+      function renderCard(item) {
+        const subj = MSP2_TRACKER.SUBJECTS[item.subject] || { icon: '📘', name: item.subject };
+        const stMap = { unfamiliar: ['🚩 需重溫', 'bad'], practicing: ['🔄 溫習中', 'info'], mastered: ['✅ 已掌握', 'good'] };
+        const [stText, stCls] = stMap[item.status] || [item.status, ''];
+        const card = document.createElement('article');
+        card.className = 'card-panel stack';
+        card.innerHTML = `
+          <div class="row" style="justify-content:space-between;">
+            <div class="row"><span class="pill">${subj.icon} ${subj.name}</span><span class="pill ${stCls}">${stText}</span>${item.mistakes > 0 ? `<span class="pill warn">錯誤 ${item.mistakes} 次</span>` : ''}</div>
+            <span style="font-size:0.82rem; color:var(--muted);">${item.lessonTitle || item.lessonId}</span>
+          </div>
+          <div style="font-size:1.25rem; font-weight:900;">${item.prompt}</div>
+          ${item.lastWrongAttempt ? `<div style="color:var(--red); font-size:0.9rem;">上次錯寫：<strong>${item.lastWrongAttempt}</strong></div>` : ''}
+          ${item.conceptTag || item.teacherNote ? `<div class="pill info">📝 ${[item.conceptTag, item.teacherNote].filter(Boolean).join(' · ')}</div>` : ''}
+          <div class="row">
+            <button type="button" class="btn-sm" data-speak>🔊 朗讀</button>
+            <button type="button" class="btn-sm btn-know ${item.status === 'mastered' ? 'active' : ''}" data-set="mastered">👍 識得</button>
+            <button type="button" class="btn-sm" data-set="practicing">🔄 溫習中</button>
+            <button type="button" class="btn-sm btn-review ${item.status === 'unfamiliar' ? 'active' : ''}" data-set="unfamiliar">🚩 需重溫</button>
+            <button type="button" class="btn-sm" data-note>📝 備註</button>
+          </div>
+        `;
+        card.querySelector('[data-speak]').addEventListener('click', () => MSP2_TTS.speak(item.prompt, { lang: guessLang(item.subject) }));
+        card.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { MSP2_TRACKER.setStatus(item.id, b.dataset.set); render(); }));
+        card.querySelector('[data-note]').addEventListener('click', () => MSP2_TRACKER.openNoteModal(item, render));
+        itemsList.appendChild(card);
+      }
+
+      subjectFilter.addEventListener('change', render);
+      statusFilter.addEventListener('change', render);
+      document.getElementById('refreshBtn').addEventListener('click', render);
+      document.getElementById('playAllWeakBtn').addEventListener('click', () => {
+        const list = MSP2_TRACKER.getAllItems({ subject: subjectFilter.value, status: statusFilter.value }).map(it => ({ text: it.prompt, lang: guessLang(it.subject) }));
+        if (list.length) MSP2_TTS.speakSequence(list, { pauseSeconds: 2 });
+      });
+      MSP2_CLOUD.onUpdate(render);
+      render();
+    })();
+  </script>
+</body>
+</html>
