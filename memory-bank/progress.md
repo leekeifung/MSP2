@@ -11,6 +11,7 @@
 - [x] `app/flashcards.html`
 - [x] `app/matching.html`
 - [x] `app/quiz.html`
+- [x] `app/recitation.html` & `js/recitation.js`
 - [x] `app/review-hub.html`
 - [x] `index.html` revamp (Portal + Top-Bar Cloud Sync Pill + Lewis Lee's Cross-Subject Cloud Review Dashboard + PWA meta tags)
 
@@ -53,3 +54,4 @@
 
 ### Christian Studies (`christian/`)
 - [ ] `Recite1.html` — 金句默書練習
+- [x] `recite-2027-01` (`data/christian/recite-2027-01.json`, `app/recitation.html`, `js/recitation.js`) — 金句背誦 (2027年1月中)，只背不默 + 出處 ⭐ Bonus

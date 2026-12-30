@@ -12,6 +12,17 @@
       "app": "dictation",
       "dataFile": "data/chinese/dictation5.json",
       "url": "app/dictation.html?subject=chinese&lesson=dictation5"
+    },
+    {
+      "id": "recite-2027-01",
+      "subject": "christian",
+      "title": "基督教 · 金句背誦（2027年1月中）",
+      "shortTitle": "基督教 · 金句背誦",
+      "date": "2027-01-15",
+      "badge": "🆕 1月中",
+      "app": "recitation",
+      "dataFile": "data/christian/recite-2027-01.json",
+      "url": "app/recitation.html?subject=christian&lesson=recite-2027-01"
     }
   ]
 }

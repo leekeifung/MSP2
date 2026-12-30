@@ -1,6 +1,9 @@
 # MSP2 Active Context
 
 ## Current Focus
+- **Reusable recitation module (`app/recitation.html`, `js/recitation.js`)**: first lesson `data/christian/recite-2027-01.json` (verses 2–6, mid-Jan 2027; catalog date `2027-01-15` is assumed). Needs a real iPad/iPhone Safari check.
+  - Verse status: `<subject>:<lesson>:<key>`. Optional reference star: `<key>:ref` (created only when earned, never `unfamiliar`).
+  - Automated browser tests must block Supabase/Firebase: the built-in default config writes to the real `lewis-lee-p2` cloud profile.
 - **Mobile / iPad / macOS UI/UX Overhaul, PWA "Add to Home Screen", & First-Class Supabase Cloud Sync Completed**:
   - **Zero-Jump Dictation UX (`app/dictation.html`, `js/dictation-rich.js`, `js/app-router.js`, `css/main.css`, `css/components.css`)**:
     - Replaced duplicate hero + topbar headers with a single compact sticky topbar (`compact` mode in `MSP2_ROUTER.renderTopbar` with `extraSlotHtml` for lesson title, `🗣️ 粵語/普通話 · speed` toggle, mastery badge `✅ X/Y`, and sync pill).

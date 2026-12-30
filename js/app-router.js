@@ -114,6 +114,7 @@
       flashcards: 'app/flashcards.html',
       matching: 'app/matching.html',
       quiz: 'app/quiz.html',
+      recitation: 'app/recitation.html',
       'review-hub': 'app/review-hub.html'
     };
     const base = map[appType] || 'app/dictation.html';

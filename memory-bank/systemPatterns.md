@@ -9,12 +9,14 @@
     - `app/flashcards.html`
     - `app/matching.html`
     - `app/quiz.html`
+    - `app/recitation.html`
     - `app/review-hub.html`
   - `js/`: Shared core engines:
     - `js/cloud-sync.js`
     - `js/tts-engine.js`
     - `js/learning-tracker.js`
     - `js/app-router.js`
+    - `js/recitation.js`
   - `data/`: Pure JSON lesson files organized by subject:
     - `data/chinese/`
     - `data/english/`
