@@ -1,11 +1,11 @@
 # MSP2 Migration Progress
 
 ## Core Architecture
-- [ ] `css/main.css` & `css/components.css`
-- [ ] `js/cloud-sync.js`
-- [ ] `js/tts-engine.js`
-- [ ] `js/learning-tracker.js`
-- [ ] `js/app-router.js`
+- [x] `css/main.css` & `css/components.css`
+- [x] `js/cloud-sync.js`
+- [x] `js/tts-engine.js`
+- [x] `js/learning-tracker.js`
+- [x] `js/app-router.js`
 - [ ] `app/dictation.html`
 - [ ] `app/flashcards.html`
 - [ ] `app/matching.html`

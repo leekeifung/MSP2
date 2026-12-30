@@ -1,11 +1,11 @@
 # MSP2 Active Context
 
 ## Current Focus
-- **Step 4 Specification Added**: Updated `memory-bank/systemPatterns.md`, `memory-bank/productContext.md`, and `memory-bank/activeContext.md` with the Step 4 Cloud Sync & Student Tracking specification for `lewis-lee-p2` (李以諄 Lewis Lee).
-- **Documentation-Only Milestone**: No new code files were created in this step; this update establishes the exact schema, interactive tracking features, and zero-backend-code Cloud Sync architecture before implementation.
+- **Step 6 Completed (Phase 2 Core CSS + JS Engines)**:
+  - Scaffolded modular directories (`css/`, `js/`, `app/`, `data/{chinese,english,putonghua,math,humanities,science,christian}/`, `archive/`).
+  - Implemented `css/main.css` and `css/components.css` (iPad-first `viewport-fit=cover`, `44px` tap targets, top-bar & Cloud Sync pill, Cloud Settings modal, TTS control bar, One-Tap Word/Concept Chips).
+  - Implemented `js/cloud-sync.js`, `js/learning-tracker.js`, `js/tts-engine.js`, and `js/app-router.js`.
 
 ## Immediate Next Steps
-1. Implement `js/cloud-sync.js` (offline-first `msp2_profile_lewis-lee-p2` cache, Firebase/Supabase REST `fetch()`, `lastReviewedAt` conflict resolution, `msp2_cloud_config` storage, JSON/CSV export & import).
-2. Implement `js/learning-tracker.js` with `<subject>:<lessonId>:<itemKey>` IDs, `unfamiliar` / `practicing` / `mastered` transitions, automatic mistake diagnostics (`lastWrongAttempt`, `diagnosticReason`), and `conceptTag` / `teacherNote` support.
-3. Add the persistent Top-Bar Sync Pill & Cloud Sync & Backup Modal to `index.html` and all `app/*.html` shells.
-4. Wire One-Tap Unfamiliar Word/Concept Chips, automatic mistake recording, and `📝 備註` quick notes across `app/dictation.html`, `app/flashcards.html`, `app/matching.html`, `app/quiz.html`, and `app/review-hub.html`.
+1. **Phase 3 (`app/*.html` shells)**: Build `app/dictation.html`, `app/flashcards.html`, `app/matching.html`, `app/quiz.html`, and `app/review-hub.html` wired to the new Phase 2 CSS & JS engines.
+2. **Portal Revamp (`index.html`)**: Connect `index.html` to `MSP2_CLOUD`, `MSP2_TRACKER`, and `MSP2_ROUTER` with Lewis Lee's Cross-Subject Cloud Review Dashboard.
