@@ -432,7 +432,7 @@ create policy "Allow anon update lewis-lee-p2"
     if (existing) existing.remove();
 
     const cfg = getCloudConfig();
-    const modalProvider = cfg.provider === 'local' ? 'supabase' : cfg.provider;
+    const modalProvider = cfg.provider || 'supabase';
     const lastSync = localStorage.getItem(LAST_SYNC_KEY);
     const backdrop = document.createElement('div');
     backdrop.id = 'msp2CloudModal';
@@ -449,7 +449,7 @@ create policy "Allow anon update lewis-lee-p2"
           <select id="msp2ProviderSel">
             <option value="supabase" ${modalProvider === 'supabase' ? 'selected' : ''}>Supabase (推薦 · 免費跨裝置同步)</option>
             <option value="firebase" ${modalProvider === 'firebase' ? 'selected' : ''}>Firebase Realtime Database (REST)</option>
-            <option value="local" ${cfg.provider === 'local' && modalProvider === 'local' ? 'selected' : ''}>僅本機儲存 (不連線雲端)</option>
+            <option value="local" ${modalProvider === 'local' ? 'selected' : ''}>僅本機儲存 (不連線雲端)</option>
           </select>
         </div>
         <div id="msp2SupabaseFields" class="stack" ${modalProvider === 'supabase' ? '' : 'hidden'}>

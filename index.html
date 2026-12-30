@@ -165,6 +165,7 @@
   .bg-maths    { background: #eafaf1; }
   .bg-human    { background: #f3eaff; }
   .bg-science  { background: #e8fbfa; }
+  .bg-christian{ background: #fef9e7; }
 
   /* ── Footer ── */
   footer {
@@ -521,14 +522,37 @@
       </div>
     </div>
 
+    <!-- ─── 聖經 / 金句 ─── -->
+    <div class="card" data-subject="聖經 金句 Christian Studies Bible">
+      <div class="card-header" role="button" tabindex="0" onclick="toggleCard(this)" onkeydown="handleCardKey(event, this)">
+        <div class="icon bg-christian">✝️</div>
+        <div>
+          <h2>聖經 / 金句</h2>
+          <div class="sub">Christian Studies</div>
+        </div>
+        <span class="toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <ul class="lesson-list">
+          <li data-keywords="金句 默書 聖經 Recite Bible">
+            <a href="christian/Recite1.html">
+              <span class="link-icon">✝️</span>
+              金句默書練習（隨機順序）
+              <span class="tag tag-v">V1</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
   </div><!-- /grid -->
 </main>
 
 <!-- ══════ FOOTER ══════ -->
 <footer>
   <p>MSP2 Learning Hub · Method School Primary 2</p>
-  <p style="margin-top:4px;">Made with ❤️ for young learners &nbsp;|&nbsp; <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub Repo</a></p>
-  <p style="margin-top:8px;font-size:.72rem;">Last updated: 2026-03</p>
+  <p style="margin-top:4px;">Made with ❤️ for young learners &nbsp;|&nbsp; <a href="https://github.com/leekeifung/MSP2" target="_blank" rel="noopener noreferrer">GitHub Repo</a></p>
+  <p style="margin-top:8px;font-size:.72rem;">Last updated: 2026-12-30</p>
 </footer>
 
 <!-- ══════ JS ══════ -->
