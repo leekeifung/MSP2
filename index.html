@@ -137,7 +137,7 @@
     transition: background .15s;
   }
   .lesson-list a:hover { background: #eef0fb; }
-  .lesson-list .link-icon { font-size: 1.05rem; }
+  .lesson-list .link-icon { font-size: 1.05rem; flex-shrink: 0; }
   .lesson-list .tag {
     margin-left: auto;
     font-size: .7rem;
@@ -145,6 +145,7 @@
     border-radius: 8px;
     font-weight: 600;
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .tag-new  { background: #e8f9ee; color: #1b8a4a; }
   .tag-v    { background: #eef0fb; color: #5a6acf; }
@@ -198,6 +199,9 @@
   }
 
   /* ── Responsive ── */
+  @media (max-width: 768px) {
+    footer { padding-bottom: calc(100px + env(safe-area-inset-bottom, 24px)); }
+  }
   @media (max-width: 480px) {
     header h1 { font-size: 1.5rem; }
     .subject-grid { grid-template-columns: 1fr; }

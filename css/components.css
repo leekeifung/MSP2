@@ -14,10 +14,10 @@
   max-width: 1040px;
   margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 .msp2-breadcrumb { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
 .msp2-title-wrap { min-width: 0; flex: 1 1 auto; }
@@ -48,14 +48,104 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.msp2-lesson-sub { font-size: 0.76rem; opacity: 0.86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msp2-lesson-sub { font-size: 0.76rem; color: rgba(255, 255, 255, 0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msp2-topbar-row2 { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.msp2-lesson-sub-mobile { display: none; }
 .msp2-topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; }
+.msp2-sync-slot { display: inline-flex; align-items: center; flex-shrink: 0; }
 .msp2-topbar-compact .sync-pill { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; }
+.sync-text-desktop { display: inline; }
+.sync-text-mobile { display: none; }
+
+/* High-contrast Audio Pill & Mastery Badge in Compact Topbar */
+.quick-voice-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 2px 4px 2px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.quick-voice-btn {
+  min-height: 28px;
+  min-width: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.quick-voice-btn:hover { background: rgba(255, 255, 255, 0.35); color: #ffffff; }
+.quick-mastery-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(22, 163, 74, 0.28);
+  border: 1px solid rgba(134, 239, 172, 0.55);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 @media (max-width: 640px) {
   .msp2-topbar { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; }
-  .msp2-topbar-inner { flex-wrap: nowrap; gap: 6px; }
-  .msp2-back-link { min-height: 36px; padding: 4px 9px; font-size: 0.82rem; }
-  .msp2-lesson-title { font-size: 0.92rem; }
+  .msp2-topbar-inner { flex-wrap: wrap; gap: 6px 8px; }
+  /* Row 1: Back link + Lesson Title (left), Sync Pill (right) */
+  .msp2-breadcrumb { order: 1; flex: 1 1 0%; min-width: 0; gap: 6px; }
+  .msp2-sync-slot { order: 2; flex: 0 0 auto; }
+  .msp2-back-link { min-height: 32px; padding: 5px 10px; font-size: 13px; flex-shrink: 0; }
+  .msp2-lesson-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msp2-lesson-sub { display: none; }
+  /* Row 2: Subtitle (left), Audio Pill + Mastery Badge (right) */
+  .msp2-topbar-row2 {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .msp2-lesson-sub-mobile {
+    display: block;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .msp2-topbar-actions {
+    margin-left: auto;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .msp2-topbar .sync-pill,
+  .msp2-topbar-compact .sync-pill {
+    min-height: 30px;
+    min-width: auto;
+    padding: 4px 9px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .sync-text-desktop { display: none; }
+  .sync-text-mobile { display: inline; }
 }
 
 /* Cloud Sync Status Pill */
@@ -353,4 +443,91 @@
 
 @media (max-width: 600px) {
   .match-grid { grid-template-columns: 1fr; }
+}
+
+/* 8. Compact Vocab Focus Mode Card Layout */
+.focus-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.focus-meta-pill {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  padding: 4px 10px;
+}
+.focus-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+.focus-header-pill-btn {
+  padding: 5px 10px;
+  font-size: 13px;
+  min-height: 36px;
+  min-width: auto;
+  border-radius: 999px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.focus-word-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 12px 16px;
+  background: #f8faff;
+  border-radius: 16px;
+  border: 1.5px dashed #c7d7fe;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+.focus-word-box:hover {
+  background: #f0f5ff;
+  border-color: var(--primary);
+}
+.focus-word-box:active {
+  transform: scale(0.99);
+}
+.focus-word-cue {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.focus-word-display-text {
+  font-size: clamp(2.1rem, 6vw, 2.9rem);
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 1.25;
+  transition: filter 0.15s ease;
+}
+.focus-audio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.focus-audio-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  border-radius: 14px;
 }

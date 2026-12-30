@@ -128,7 +128,7 @@
       const rateLabel = `${Number(MSP2_TTS.getRate()).toFixed(1)}x`;
       const extraSlotHtml = `
         <div class="quick-voice-badge" title="即時切換語言或進入聲音設定">
-          <button type="button" class="quick-voice-btn" id="quickLangToggleBtn">🗣️ ${langLabel} ${rateLabel}</button>
+          <button type="button" class="quick-voice-btn" id="quickLangToggleBtn">🔊 ${langLabel} ${rateLabel}</button>
           <button type="button" class="quick-voice-btn" id="quickVoiceTabBtn" aria-label="聲音設定">⚙️</button>
         </div>
         <span class="quick-mastery-badge" id="quickMasteryBadge" title="本課已掌握進度">✅ ${stats.mastered}/${stats.total}</span>
@@ -199,14 +199,12 @@
 
       container.innerHTML = `
         <div class="card-panel stack">
-          <div class="row" style="justify-content:space-between;">
-            <div class="msp2-subtabs" style="flex:1 1 280px;">
+          <div class="row" style="justify-content:space-between; align-items:center; gap:8px;">
+            <div class="msp2-subtabs" style="flex:1 1 auto; min-width:0;">
               <button type="button" class="msp2-subtab-btn ${vocabMode === 'focus' ? 'active' : ''}" data-vmode="focus">🗂️ 逐詞專注模式</button>
               <button type="button" class="msp2-subtab-btn ${vocabMode === 'list' ? 'active' : ''}" data-vmode="list">📋 全部列表模式</button>
             </div>
-            <div class="row">
-              <button type="button" class="btn-sm ${vocabShuffled ? 'btn-warn' : ''}" id="shuffleVocabBtn">🔀 ${vocabShuffled ? '隨機中' : '隨機抽默'}</button>
-            </div>
+            <button type="button" class="btn-sm ${vocabShuffled ? 'btn-warn' : ''}" id="shuffleVocabBtn" style="flex:0 0 auto; white-space:nowrap;">🔀 ${vocabShuffled ? '隨機中' : '隨機抽默'}</button>
           </div>
           <div class="filter-scroll-row">
             <button type="button" class="btn-sm ${vocabFilter === 'all' ? 'btn-primary' : ''}" data-vfilter="all">全部 (${vocabList.length})</button>
@@ -267,18 +265,26 @@
         </div>
 
         <article class="focus-word-card" id="focusWordCard" data-vocab-id="${v.id}">
-          <div class="row" style="justify-content:space-between;">
-            <span class="pill" id="focusMetaPill">${vocabFocusIdx + 1} / ${filtered.length} · ${esc(v.lessonGroup)}</span>
-            <div class="row">
-              <button type="button" class="btn-sm" id="focusMaskBtn">${focusWordMasked ? '👁 顯示詞語' : '🙈 遮蓋默寫'}</button>
-              <button type="button" class="btn-sm" id="focusHintBtn">${focusHintShown ? '🙈 隱藏提示' : '💡 顯示提示'}</button>
+          <div class="focus-card-header">
+            <span class="pill focus-meta-pill" id="focusMetaPill">${vocabFocusIdx + 1} / ${filtered.length} · ${esc(v.lessonGroup)}</span>
+            <div class="focus-header-actions">
+              <button type="button" class="focus-header-pill-btn" id="focusMaskBtn">${focusWordMasked ? '👁 顯示' : '🙈 遮蓋'}</button>
+              <button type="button" class="focus-header-pill-btn" id="focusHintBtn">${focusHintShown ? '🙈 隱藏' : '💡 提示'}</button>
             </div>
           </div>
 
-          <div class="focus-word-display" id="focusWordDisplay" style="filter:${focusWordMasked ? 'blur(12px)' : 'none'};">${esc(v.word)}</div>
+          <div class="focus-word-box" id="focusWordBox" role="button" tabindex="0" aria-label="點擊朗讀詞語">
+            <span class="focus-word-cue" aria-hidden="true">🔊 點擊字詞朗讀</span>
+            <div class="focus-word-display-text" id="focusWordDisplay" style="filter:${focusWordMasked ? 'blur(12px)' : 'none'};">${esc(v.word)}</div>
+          </div>
 
           <div id="focusHintBox" class="feedback-banner" ${focusHintShown ? '' : 'hidden'} style="font-weight:600; font-size:0.94rem;">
             💡 ${esc(v.hint)}
+          </div>
+
+          <div class="focus-audio-grid">
+            <button type="button" class="btn-primary focus-audio-btn" id="focusSpeakBtn">🔊 朗讀 (${currentLang === 'zh-HK' ? '粵語' : '普通話'})</button>
+            <button type="button" class="btn-warn focus-audio-btn" id="focusCountdownBtn">⏱️ 3秒倒數默寫</button>
           </div>
 
           <div class="focus-thumb-nav">
@@ -286,11 +292,6 @@
             <button type="button" class="btn-sm btn-primary focus-thumb-btn" id="focusNextBtn" ${vocabFocusIdx >= filtered.length - 1 ? 'disabled' : ''}>⏭ 下一詞</button>
           </div>
 
-          <div class="row" style="justify-content:center;">
-            <button type="button" class="btn-primary" id="focusSpeakBtn">🔊 朗讀 (${currentLang === 'zh-HK' ? '粵語' : '普通話'})</button>
-            <button type="button" class="btn-warn" id="focusCountdownBtn">⏱️ 3秒倒數默寫</button>
-            <button type="button" class="btn-sm" id="focusSpeakAltBtn">${currentLang === 'zh-HK' ? '🗣️ 聽普通話' : '🗣️ 聽粵語'}</button>
-          </div>
           <div id="focusCountdownBanner" class="feedback-banner warn" hidden></div>
 
           <div class="row">
@@ -304,6 +305,7 @@
               <button type="button" class="btn-sm btn-know ${tracked?.status === 'mastered' ? 'active' : ''}" id="focusKnowBtn">👍 識得</button>
               <button type="button" class="btn-sm btn-review ${tracked?.status === 'unfamiliar' ? 'active' : ''}" id="focusRevBtn">🚩 不懂</button>
               <button type="button" class="btn-sm" id="focusNoteBtn">📝 備註</button>
+              <button type="button" class="btn-sm" id="focusSpeakAltBtn">${currentLang === 'zh-HK' ? '🗣️ 普通話' : '🗣️ 粵語'}</button>
             </div>
             <span class="kbd-hint-bar">⌨️ ←/→ 切換 · Space 朗讀 · H 提示 · M 遮蓋</span>
           </div>
@@ -332,9 +334,9 @@
       const hintBox = document.getElementById('focusHintBox');
       if (hintBox) { hintBox.textContent = `💡 ${v.hint}`; hintBox.hidden = !focusHintShown; }
       const maskBtn = document.getElementById('focusMaskBtn');
-      if (maskBtn) maskBtn.textContent = focusWordMasked ? '👁 顯示詞語' : '🙈 遮蓋默寫';
+      if (maskBtn) maskBtn.textContent = focusWordMasked ? '👁 顯示' : '🙈 遮蓋';
       const hintBtn = document.getElementById('focusHintBtn');
-      if (hintBtn) hintBtn.textContent = focusHintShown ? '🙈 隱藏提示' : '💡 顯示提示';
+      if (hintBtn) hintBtn.textContent = focusHintShown ? '🙈 隱藏' : '💡 提示';
       const inp = document.getElementById('focusInput');
       if (inp) inp.value = vocabAnswers[v.id] || '';
       const fb = document.getElementById('focusCheckFb');
@@ -388,6 +390,17 @@
         focusHintShown = !focusHintShown;
         updateVocabCardInPlace(stage, filtered);
       });
+      const wordBox = document.getElementById('focusWordBox');
+      if (wordBox) {
+        const speakCur = () => MSP2_TTS.speak(getCur().word, { lang: currentLang });
+        wordBox.addEventListener('click', speakCur);
+        wordBox.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            speakCur();
+          }
+        });
+      }
       document.getElementById('focusSpeakBtn').addEventListener('click', () => MSP2_TTS.speak(getCur().word, { lang: currentLang }));
       document.getElementById('focusSpeakAltBtn').addEventListener('click', () => MSP2_TTS.speak(getCur().word, { lang: currentLang === 'zh-HK' ? 'zh-CN' : 'zh-HK' }));
 
@@ -566,11 +579,11 @@
 
       container.innerHTML = `
         <div class="card-panel stack">
-          <div class="row" style="justify-content:space-between;">
-            <div class="msp2-subtabs" style="flex:1 1 280px;">
+          <div class="row" style="justify-content:space-between; align-items:center; gap:8px;">
+            <div class="msp2-subtabs" style="flex:1 1 100%; min-width:0; width:100%;">
               ${paragraphs.map((p, i) => `<button type="button" class="msp2-subtab-btn ${i === activeParaIdx ? 'active' : ''}" data-pidx="${i}">第 ${i + 1} 段 (${p.chunks.length}小節)</button>`).join('')}
             </div>
-            <div class="row">
+            <div class="row" style="width:100%; justify-content:space-between; gap:8px;">
               <label class="tts-toggle-label">
                 <input type="checkbox" id="paraPunctToggle" ${MSP2_TTS.getReadPunctuation() ? 'checked' : ''}>
                 <span>朗讀標點</span>
@@ -580,30 +593,30 @@
           </div>
 
           <div class="chunk-stage">
-            <div class="row" style="justify-content:space-between;">
+            <div class="row" style="justify-content:space-between; gap:8px;">
               <strong>${esc(para.title)}</strong>
-              <span class="pill info">小節 ${activeChunkIdx + 1} / ${chunks.length}</span>
+              <span class="pill info" style="flex-shrink:0;">小節 ${activeChunkIdx + 1} / ${chunks.length}</span>
             </div>
             <div class="chunk-flow" id="chunkFlow">
               ${chunks.map((c, idx) => `<button type="button" class="chunk-token ${idx === activeChunkIdx ? 'active' : ''} ${idx < activeChunkIdx ? 'done' : ''} ${chunkMasked ? 'masked' : ''}" data-cidx="${idx}">${esc(c.text)}</button>`).join('')}
             </div>
             <div id="shadowBanner" class="shadow-banner" hidden>
               <span id="shadowText">🎤 輪到你跟讀 (Your turn to read aloud)</span>
-              <span id="shadowCountdown" class="pill warn">3s</span>
+              <span id="shadowCountdown" class="pill warn" style="flex-shrink:0; white-space:nowrap;">3s</span>
             </div>
-            <div class="row">
-              <button type="button" class="btn-primary" id="playReadAlongParaBtn">📖 跟讀模式 (逐小節+停頓)</button>
-              <button type="button" class="btn-success" id="playDictateParaBtn">✍️ 分小節默書 (3秒倒數)</button>
-              <button type="button" id="playWholeParaBtn">🔁 朗讀整段</button>
-              <button type="button" class="btn-danger" id="stopParaBtn">⏹ 停止</button>
+            <div class="para-action-grid">
+              <button type="button" class="btn-primary para-action-btn" id="playReadAlongParaBtn">📖 跟讀模式 (逐小節)</button>
+              <button type="button" class="btn-success para-action-btn" id="playDictateParaBtn">✍️ 分小節默書 (3秒)</button>
+              <button type="button" class="para-action-btn" id="playWholeParaBtn">🔁 朗讀整段</button>
+              <button type="button" class="btn-danger para-action-btn" id="stopParaBtn">⏹ 停止</button>
             </div>
-            <div class="row" style="justify-content:space-between; border-top:1px solid #dbeafe; padding-top:10px;">
-              <div class="row">
+            <div class="para-nav-wrap">
+              <div class="para-chunk-nav">
                 <button type="button" class="btn-sm" id="prevChunkBtn">⏮ 上一小節</button>
                 <button type="button" class="btn-sm btn-primary" id="replayChunkBtn">🔊 重聽本小節</button>
                 <button type="button" class="btn-sm" id="nextChunkBtn">⏭ 下一小節</button>
               </div>
-              <div class="row">
+              <div class="para-mastery-nav">
                 <button type="button" class="btn-sm btn-know" id="markChunkKnowBtn">👍 本節識默</button>
                 <button type="button" class="btn-sm btn-review" id="markChunkRevBtn">🚩 本節需重溫</button>
               </div>
@@ -840,7 +853,7 @@
       (c3.questions || []).forEach((q, idx) => {
         const row = document.createElement('div'); row.className = 'card-panel stack'; row.style.padding = '14px';
         const savedVal = c3State[q.id] || '';
-        row.innerHTML = `<div style="font-size:1.05rem;">${idx + 1}. ${esc(q.before)}<select data-c3-sel="${q.id}" style="width:auto; min-width:110px; display:inline-block;"><option value="">— 選擇詞語 —</option>${(c3.wordBank || []).map(w => `<option value="${esc(w)}" ${w === savedVal ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>${esc(q.after)}</div><div style="font-size:0.84rem; color:var(--muted);">💡 提示：${esc(q.hint)}</div><div data-c3-fb hidden class="feedback-banner"></div>`;
+        row.innerHTML = `<div style="font-size:1.05rem; line-height:1.85;">${idx + 1}. ${esc(q.before)}<select data-c3-sel="${q.id}" style="width:auto; min-width:110px; max-width:100%; display:inline-block;"><option value="">— 選擇詞語 —</option>${(c3.wordBank || []).map(w => `<option value="${esc(w)}" ${w === savedVal ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>${esc(q.after)}</div><div style="font-size:0.84rem; color:var(--muted);">💡 提示：${esc(q.hint)}</div><div data-c3-fb hidden class="feedback-banner"></div>`;
         row.querySelector('select').addEventListener('change', e => { c3State[q.id] = e.target.value; });
         c3List.appendChild(row);
       });
@@ -919,7 +932,7 @@
         getItems: () => getFilteredVocab().map(v => ({ text: v.word, lang: currentLang, id: v.id })),
         onRateChange: () => {
           const badge = document.getElementById('quickLangToggleBtn');
-          if (badge) badge.textContent = `🗣️ ${currentLang === 'zh-HK' ? '粵語' : '普通話'} · ${Number(MSP2_TTS.getRate()).toFixed(1)}x`;
+          if (badge) badge.textContent = `🔊 ${currentLang === 'zh-HK' ? '粵語' : '普通話'} ${Number(MSP2_TTS.getRate()).toFixed(1)}x`;
         }
       });
 

@@ -183,25 +183,35 @@ create policy "Allow anon update lewis-lee-p2"
     const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
     const effective = !isOnline ? 'offline' : syncState;
     const labelMap = {
-      local: '🟡 本機儲存 (未連線雲端)',
-      synced: '🟢 李以諄 · 雲端已同步',
-      syncing: '🔄 同步中…',
-      offline: '🔴 離線模式',
-      error: '🔴 雲端同步失敗'
+      local: '本機儲存 (未連線雲端)',
+      synced: '雲端已同步',
+      syncing: '同步中…',
+      offline: '離線模式',
+      error: '雲端同步失敗'
     };
     const shortMap = {
-      local: '🟡 本機',
-      synced: '🟢 雲端',
-      syncing: '🔄 同步',
-      offline: '🔴 離線',
-      error: '🔴 失敗'
+      local: '本機',
+      synced: '雲端',
+      syncing: '同步中',
+      offline: '離線',
+      error: '失敗'
     };
+    const stripEmoji = (val) => String(val || '').replace(/^[🟢🟡🔴🔄●•]+\s*/g, '').trim();
     document.querySelectorAll('[data-msp2-sync-pill]').forEach((el) => {
       el.dataset.state = effective;
-      const txt = el.querySelector('[data-sync-text]');
-      if (txt) {
-        const isCompact = el.dataset.compact === '1';
-        txt.textContent = customText || (isCompact ? shortMap[effective] : labelMap[effective]) || labelMap.local;
+      const desktopEl = el.querySelector('.sync-text-desktop');
+      const mobileEl = el.querySelector('.sync-text-mobile');
+      const fullText = stripEmoji(customText || labelMap[effective] || labelMap.local);
+      const shortText = stripEmoji(customText || shortMap[effective] || shortMap.local);
+      if (desktopEl && mobileEl) {
+        desktopEl.textContent = fullText;
+        mobileEl.textContent = shortText;
+      } else {
+        const txt = el.querySelector('[data-sync-text]');
+        if (txt) {
+          const isCompact = el.dataset.compact === '1';
+          txt.textContent = isCompact ? shortText : fullText;
+        }
       }
     });
   }
@@ -582,7 +592,7 @@ create policy "Allow anon update lewis-lee-p2"
     container.innerHTML = `
       <button type="button" class="sync-pill" data-msp2-sync-pill data-compact="${compact}" data-state="local" title="點擊開啟雲端同步與備份設定">
         <span class="sync-dot" aria-hidden="true"></span>
-        <span data-sync-text>${compact === '1' ? '🟡 本機' : '🟡 本機儲存 (未連線雲端)'}</span>
+        <span data-sync-text><span class="sync-text-desktop">本機儲存 (未連線雲端)</span><span class="sync-text-mobile">本機</span></span>
       </button>
     `;
     const btn = container.querySelector('[data-msp2-sync-pill]');

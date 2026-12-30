@@ -40,6 +40,7 @@ body {
   color: var(--ink);
   line-height: 1.6;
   min-height: 100vh;
+  overflow-x: clip;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
   padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
@@ -117,6 +118,59 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .bg-science   { background: #e8fbfa; color: #0f766e; }
 .bg-christian { background: #fef3c7; color: #92400e; }
 
+/* Horizontal Scrollable Pill/Tab Strips — prevent iOS Safari flex-shrink crush & text overlap */
+.msp2-tabs,
+.msp2-subtabs,
+.filter-scroll-row,
+.word-pill-bar,
+.vocab-num-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  max-width: 100%;
+  min-width: 0;
+}
+.msp2-tabs::-webkit-scrollbar,
+.msp2-subtabs::-webkit-scrollbar,
+.filter-scroll-row::-webkit-scrollbar,
+.word-pill-bar::-webkit-scrollbar,
+.vocab-num-strip::-webkit-scrollbar {
+  display: none;
+}
+.msp2-tabs > *,
+.msp2-subtabs > *,
+.filter-scroll-row > *,
+.word-pill-bar > *,
+.vocab-num-strip > * {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: max-content !important;
+  white-space: nowrap !important;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+/* Prevent Safari Bottom Toolbar Obstruction on Mobile */
+@media (max-width: 768px) {
+  main.container,
+  .container {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 24px));
+  }
+}
 @media (max-width: 640px) {
-  .container { padding: 0 12px; }
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 20px));
+  }
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .card-panel {
+    padding: 14px 12px;
+  }
 }

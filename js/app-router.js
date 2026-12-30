@@ -54,6 +54,10 @@
     const title = cfg.title || 'MSP2 學習練習';
     const sub = cfg.subtitle || '';
     const compact = Boolean(cfg.compact);
+    const extraActionsHtml = `
+      ${cfg.extraSlotHtml || ''}
+      ${compact ? '' : `<a class="msp2-back-link" href="${reviewHref}">⭐ 重溫中心</a>`}
+    `.trim();
 
     container.className = `msp2-topbar${compact ? ' msp2-topbar-compact' : ''}`;
     container.innerHTML = `
@@ -65,11 +69,11 @@
             ${sub ? `<div class="msp2-lesson-sub">${sub}</div>` : ''}
           </div>
         </div>
-        <div class="msp2-topbar-actions">
-          ${cfg.extraSlotHtml || ''}
-          ${compact ? '' : `<a class="msp2-back-link" href="${reviewHref}">⭐ 重溫中心</a>`}
-          <span data-topbar-sync></span>
+        <div class="msp2-topbar-row2">
+          ${sub ? `<div class="msp2-lesson-sub-mobile">${sub}</div>` : ''}
+          ${extraActionsHtml ? `<div class="msp2-topbar-actions">${extraActionsHtml}</div>` : ''}
         </div>
+        <span class="msp2-sync-slot" data-topbar-sync></span>
       </div>
     `;
 
@@ -129,6 +133,7 @@
     loadLesson,
     loadCurrentLesson: loadLesson,
     renderTopBar,
+    renderTopbar: renderTopBar,
     renderErrorFallback,
     buildAppUrl
   };
